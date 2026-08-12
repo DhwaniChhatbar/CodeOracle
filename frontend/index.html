@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CodeOracle</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>CodeOracle</h1>
+        <p>AI-Powered Legacy Code Explainer & Modernizer</p>
+    </header>
+
+    <main>
+
+        <section class="upload-section">
+            <h2>Upload Codebase</h2>
+
+            <input type="file" id="codebaseInput" accept=".zip">
+
+            <button id="analyzeBtn">Analyze Codebase</button>
+        </section>
+
+        <section class="results-section">
+
+            <div class="tabs">
+                <button class="tab active" data-tab="explanation">
+                    Explanation
+                </button>
+
+                <button class="tab" data-tab="dependencies">
+                    Dependency Graph
+                </button>
+
+                <button class="tab" data-tab="tests">
+                    Generated Tests
+                </button>
+
+                <button class="tab" data-tab="refactored">
+                    Refactored Code
+                </button>
+            </div>
+
+            <div id="explanation" class="tab-content active">
+                <h2>Explanation</h2>
+                <p id="explanationOutput">
+                    Analysis results will appear here.
+                </p>
+            </div>
+
+            <div id="dependencies" class="tab-content">
+                <h2>Dependency Graph</h2>
+                <div id="dependencyOutput">
+                    Dependency information will appear here.
+                </div>
+            </div>
+
+            <div id="tests" class="tab-content">
+                <h2>Generated Tests</h2>
+                <pre id="testsOutput">Generated tests will appear here.</pre>
+            </div>
+
+            <div id="refactored" class="tab-content">
+                <h2>Refactored Code</h2>
+                <pre id="refactoredOutput">Refactored code will appear here.</pre>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
