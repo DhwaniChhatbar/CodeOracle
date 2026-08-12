@@ -28,17 +28,44 @@ analyzeBtn.addEventListener("click", async () => {
         return;
     }
 
-    console.log("Selected file:", fileInput.files[0].name);
+    const file = fileInput.files[0];
+
+    if (!file.name.toLowerCase().endsWith(".zip")) {
+        alert("Please upload a ZIP file.");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("codebase", file);
+
+    analyzeBtn.disabled = true;
+    analyzeBtn.textContent = "Analyzing...";
 
     try {
-        const response = await fetch("/api/test");
+        const response = await fetch("/api/upload", {
+            method: "POST",
+            body: formData
+        });
+
         const data = await response.json();
 
-        console.log(data.message);
+        if (!response.ok) {
+            throw new Error(data.message || "Analysis failed.");
+        }
 
         document.getElementById("explanationOutput").textContent =
-            "Backend connection successful. Codebase analysis will be implemented next.";
+            data.explanation;
+
+        console.log("Files analyzed:", data.files);
+
     } catch (error) {
-        console.error("Backend connection failed:", error);
+        console.error(error);
+
+        document.getElementById("explanationOutput").textContent =
+            error.message;
+
+    } finally {
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = "Analyze Codebase";
     }
 });
