@@ -1,98 +1,63 @@
-// ============================================================
-// CODEORACLE API
-// Frontend API service for communicating with the backend
-// ============================================================
-
 const API_BASE_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+  import.meta.env.VITE_API_URL ||
+  "http://localhost:5000/api";
 
-
-// ============================================================
-// Generic API Request
-// ============================================================
-
-async function apiRequest(endpoint, options = {}) {
-  const url = `${API_BASE_URL}${endpoint}`;
-
-  try {
-    const config = {
+async function request(endpoint, options = {}) {
+  const response = await fetch(
+    `${API_BASE_URL}${endpoint}`,
+    {
       ...options,
+
       headers: {
         ...(options.body instanceof FormData
           ? {}
           : {
               "Content-Type": "application/json",
             }),
+
         ...(options.headers || {}),
       },
-    };
-
-    const response = await fetch(url, config);
-
-    let data = {};
-
-    try {
-      data = await response.json();
-    } catch {
-      data = {};
     }
+  );
 
-    if (!response.ok) {
-      throw new Error(
-        data.message ||
-          data.error ||
-          `API Error: ${response.status}`
-      );
-    }
+  let data = {};
 
-    return data;
-  } catch (error) {
-    console.error("CodeOracle API Error:", error);
-    throw error;
+  try {
+    data = await response.json();
+  } catch {
+    data = {};
   }
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+      data.error ||
+      `Request failed: ${response.status}`
+    );
+  }
+
+  return data;
 }
 
 
-// ============================================================
-// 1. SERVER HEALTH
-// ============================================================
-
-export async function checkServerHealth() {
-  return apiRequest("/health");
-}
-
-
-// ============================================================
-// 2. UPLOAD CODEBASE
-// ============================================================
-
+// Upload ZIP/source code
 export async function uploadCodebase(file) {
-  if (!file) {
-    throw new Error("Please select a file.");
-  }
-
   const formData = new FormData();
 
   formData.append("file", file);
 
-  return apiRequest("/upload", {
+  return request("/upload", {
     method: "POST",
     body: formData,
   });
 }
 
 
-// ============================================================
-// 3. START CODE ANALYSIS
-// ============================================================
-
+// Start analysis
 export async function analyzeCodebase(projectId) {
-  if (!projectId) {
-    throw new Error("Project ID is required.");
-  }
-
-  return apiRequest("/analyze", {
+  return request("/analyze", {
     method: "POST",
+
     body: JSON.stringify({
       projectId,
     }),
@@ -100,92 +65,51 @@ export async function analyzeCodebase(projectId) {
 }
 
 
-// ============================================================
-// 4. GET ANALYSIS STATUS
-// ============================================================
-
+// Get processing status
 export async function getAnalysisStatus(projectId) {
-  if (!projectId) {
-    throw new Error("Project ID is required.");
-  }
-
-  return apiRequest(
+  return request(
     `/analysis/${encodeURIComponent(projectId)}/status`
   );
 }
 
 
-// ============================================================
-// 5. GET PROJECT
-// ============================================================
-
+// Get project information
 export async function getProject(projectId) {
-  if (!projectId) {
-    throw new Error("Project ID is required.");
-  }
-
-  return apiRequest(
+  return request(
     `/projects/${encodeURIComponent(projectId)}`
   );
 }
 
 
-// ============================================================
-// 6. GET PROJECT STATISTICS
-// ============================================================
-
+// Get statistics
 export async function getProjectStats(projectId) {
-  if (!projectId) {
-    throw new Error("Project ID is required.");
-  }
-
-  return apiRequest(
+  return request(
     `/projects/${encodeURIComponent(projectId)}/stats`
   );
 }
 
 
-// ============================================================
-// 7. GET AI EXPLANATION
-// ============================================================
-
+// Get explanation
 export async function getExplanation(projectId) {
-  if (!projectId) {
-    throw new Error("Project ID is required.");
-  }
-
-  return apiRequest(
+  return request(
     `/projects/${encodeURIComponent(projectId)}/explanation`
   );
 }
 
 
-// ============================================================
-// 8. GET DEPENDENCY GRAPH
-// ============================================================
-
+// Get dependencies
 export async function getDependencyGraph(projectId) {
-  if (!projectId) {
-    throw new Error("Project ID is required.");
-  }
-
-  return apiRequest(
+  return request(
     `/projects/${encodeURIComponent(projectId)}/dependencies`
   );
 }
 
 
-// ============================================================
-// 9. GENERATE UNIT TESTS
-// ============================================================
-
+// Generate tests
 export async function generateTests(projectId) {
-  if (!projectId) {
-    throw new Error("Project ID is required.");
-  }
-
-  return apiRequest("/tests/generate", {
+  return request("/tests/generate", {
     method: "POST",
+
     body: JSON.stringify({
       projectId,
     }),
@@ -193,47 +117,27 @@ export async function generateTests(projectId) {
 }
 
 
-// ============================================================
-// 10. GET GENERATED TESTS
-// ============================================================
-
+// Get tests
 export async function getGeneratedTests(projectId) {
-  if (!projectId) {
-    throw new Error("Project ID is required.");
-  }
-
-  return apiRequest(
+  return request(
     `/projects/${encodeURIComponent(projectId)}/tests`
   );
 }
 
 
-// ============================================================
-// 11. GET TEST COVERAGE
-// ============================================================
-
+// Get coverage
 export async function getTestCoverage(projectId) {
-  if (!projectId) {
-    throw new Error("Project ID is required.");
-  }
-
-  return apiRequest(
+  return request(
     `/projects/${encodeURIComponent(projectId)}/coverage`
   );
 }
 
 
-// ============================================================
-// 12. GENERATE REFACTORED CODE
-// ============================================================
-
+// Generate refactoring
 export async function generateRefactor(projectId) {
-  if (!projectId) {
-    throw new Error("Project ID is required.");
-  }
-
-  return apiRequest("/refactor", {
+  return request("/refactor", {
     method: "POST",
+
     body: JSON.stringify({
       projectId,
     }),
@@ -241,31 +145,17 @@ export async function generateRefactor(projectId) {
 }
 
 
-// ============================================================
-// 13. GET REFACTORED CODE
-// ============================================================
-
+// Get refactored code
 export async function getRefactoredCode(projectId) {
-  if (!projectId) {
-    throw new Error("Project ID is required.");
-  }
-
-  return apiRequest(
+  return request(
     `/projects/${encodeURIComponent(projectId)}/refactor`
   );
 }
 
 
-// ============================================================
-// 14. GET BREAKING CHANGES
-// ============================================================
-
+// Get breaking changes
 export async function getBreakingChanges(projectId) {
-  if (!projectId) {
-    throw new Error("Project ID is required.");
-  }
-
-  return apiRequest(
+  return request(
     `/projects/${encodeURIComponent(
       projectId
     )}/breaking-changes`
@@ -273,23 +163,20 @@ export async function getBreakingChanges(projectId) {
 }
 
 
-// ============================================================
-// 15. GET SOURCE CODE
-// ============================================================
+// Get project files
+export async function getProjectFiles(projectId) {
+  return request(
+    `/projects/${encodeURIComponent(projectId)}/files`
+  );
+}
 
+
+// Get individual source file
 export async function getSourceCode(
   projectId,
   filePath
 ) {
-  if (!projectId) {
-    throw new Error("Project ID is required.");
-  }
-
-  if (!filePath) {
-    throw new Error("File path is required.");
-  }
-
-  return apiRequest(
+  return request(
     `/projects/${encodeURIComponent(
       projectId
     )}/source?path=${encodeURIComponent(filePath)}`
@@ -297,36 +184,13 @@ export async function getSourceCode(
 }
 
 
-// ============================================================
-// 16. GET PROJECT FILES
-// ============================================================
-
-export async function getProjectFiles(projectId) {
-  if (!projectId) {
-    throw new Error("Project ID is required.");
-  }
-
-  return apiRequest(
-    `/projects/${encodeURIComponent(projectId)}/files`
-  );
-}
-
-
-// ============================================================
-// 17. ANALYZE GITHUB REPOSITORY
-// ============================================================
-
+// GitHub repository
 export async function analyzeGitHubRepository(
   repositoryUrl
 ) {
-  if (!repositoryUrl) {
-    throw new Error(
-      "GitHub repository URL is required."
-    );
-  }
-
-  return apiRequest("/github/analyze", {
+  return request("/github/analyze", {
     method: "POST",
+
     body: JSON.stringify({
       repositoryUrl,
     }),
@@ -334,82 +198,30 @@ export async function analyzeGitHubRepository(
 }
 
 
-// ============================================================
-// 18. DELETE PROJECT
-// ============================================================
-
-export async function deleteProject(projectId) {
-  if (!projectId) {
-    throw new Error("Project ID is required.");
-  }
-
-  return apiRequest(
-    `/projects/${encodeURIComponent(projectId)}`,
-    {
-      method: "DELETE",
-    }
-  );
+// Backend health
+export async function checkServerHealth() {
+  return request("/health");
 }
 
-
-// ============================================================
-// 19. EXPORT REPORT
-// ============================================================
-
-export async function exportReport(projectId) {
-  if (!projectId) {
-    throw new Error("Project ID is required.");
-  }
-
-  return apiRequest(
-    `/projects/${encodeURIComponent(projectId)}/export`
-  );
-}
-
-
-// ============================================================
-// 20. DEFAULT API OBJECT
-// ============================================================
 
 const api = {
-  checkServerHealth,
-
   uploadCodebase,
-
   analyzeCodebase,
-
   getAnalysisStatus,
-
   getProject,
-
   getProjectStats,
-
   getExplanation,
-
   getDependencyGraph,
-
   generateTests,
-
   getGeneratedTests,
-
   getTestCoverage,
-
   generateRefactor,
-
   getRefactoredCode,
-
   getBreakingChanges,
-
-  getSourceCode,
-
   getProjectFiles,
-
+  getSourceCode,
   analyzeGitHubRepository,
-
-  deleteProject,
-
-  exportReport,
+  checkServerHealth,
 };
-
 
 export default api;
