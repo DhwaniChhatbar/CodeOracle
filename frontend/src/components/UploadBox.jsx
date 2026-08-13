@@ -1,6 +1,10 @@
 import React, { useRef, useState } from "react";
+import {
+  uploadCodebase,
+  analyzeCodebase,
+} from "../services/api";
 
-function UploadBox() {
+function UploadBox({ onUpload }) {
   const fileInputRef = useRef(null);
 
   const [selectedFile, setSelectedFile] = useState(null);
@@ -117,7 +121,7 @@ function UploadBox() {
     );
   };
 
-  // Upload file
+  // Upload file and start analysis
   const handleUpload = async () => {
     if (!selectedFile) {
       setError("Please select a ZIP file first.");
@@ -126,44 +130,41 @@ function UploadBox() {
 
     setError("");
     setIsUploading(true);
-    setUploadProgress(0);
+    setUploadProgress(20);
 
-    /*
-      This is currently a frontend demo.
+    try {
+      // Upload ZIP
+      const uploadResponse = await uploadCodebase(selectedFile);
 
-      Later you can replace this with:
+      setUploadProgress(50);
 
-      const formData = new FormData();
-      formData.append("file", selectedFile);
-
-      const response = await fetch(
-        "http://localhost:8000/api/analyze",
-        {
-          method: "POST",
-          body: formData
-        }
-      );
-    */
-
-    let progress = 0;
-
-    const interval = setInterval(() => {
-      progress += 10;
-
-      setUploadProgress(progress);
-
-      if (progress >= 100) {
-        clearInterval(interval);
-
-        setTimeout(() => {
-          setIsUploading(false);
-
-          alert(
-            "Codebase uploaded successfully! Analysis pipeline will start here."
-          );
-        }, 500);
+      if (!uploadResponse.projectId) {
+        throw new Error("Project ID was not returned by the backend.");
       }
-    }, 200);
+
+      // Start analysis using returned project ID
+      await analyzeCodebase(uploadResponse.projectId);
+
+      setUploadProgress(100);
+
+      setIsUploading(false);
+
+      // Send project information to App
+      if (onUpload) {
+        onUpload({
+          name: selectedFile.name,
+          projectId: uploadResponse.projectId,
+          status: "analyzed",
+        });
+      }
+
+    } catch (error) {
+      console.error("Upload/analysis failed:", error);
+
+      setIsUploading(false);
+      setUploadProgress(0);
+      setError(error.message || "Failed to upload and analyze the codebase.");
+    }
   };
 
   // Analyze GitHub repository
@@ -461,7 +462,6 @@ function UploadBox() {
         * {
           box-sizing: border-box;
         }
-
 
         /* ==========================
            SECTION
