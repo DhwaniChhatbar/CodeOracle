@@ -1,16 +1,27 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import {
+  getGeneratedTests,
+  getTestCoverage,
+} from "../services/api";
 
-function GeneratedTests() {
+function GeneratedTests({ projectId }) {
   const [selectedTest, setSelectedTest] = useState(0);
   const [copied, setCopied] = useState(false);
   const [language, setLanguage] = useState("Python");
 
+  const [pythonTests, setPythonTests] = useState([]);
+  const [javaTests, setJavaTests] = useState([]);
+
+  const [backendCoverage, setBackendCoverage] = useState(null);
+  const [loadingTests, setLoadingTests] = useState(false);
+  const [testError, setTestError] = useState("");
+
   // ---------------------------------------------------------
   // DEMO GENERATED TESTS
-  // Later, this data will come from your backend / AI pipeline.
+  // Used as fallback until backend data is available.
   // ---------------------------------------------------------
 
-  const pythonTests = [
+  const demoPythonTests = [
     {
       id: 1,
       name: "test_customer_creation",
@@ -118,7 +129,7 @@ def test_negative_amount():
     },
   ];
 
-  const javaTests = [
+  const demoJavaTests = [
     {
       id: 1,
       name: "testCustomerCreation",
@@ -176,12 +187,166 @@ class CustomerValidationTest {
     },
   ];
 
+  // ---------------------------------------------------------
+  // FETCH GENERATED TESTS FROM BACKEND
+  // ---------------------------------------------------------
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadGeneratedTests = async () => {
+      if (!projectId) {
+        setPythonTests(demoPythonTests);
+        setJavaTests(demoJavaTests);
+        return;
+      }
+
+      setLoadingTests(true);
+      setTestError("");
+
+      try {
+        const [testsResponse, coverageResponse] =
+          await Promise.all([
+            getGeneratedTests(projectId),
+            getTestCoverage(projectId),
+          ]);
+
+        if (!isMounted) {
+          return;
+        }
+
+        const backendTests =
+          testsResponse?.tests ||
+          testsResponse?.data?.tests ||
+          [];
+
+        const normalizedTests = backendTests.map(
+          (test, index) => ({
+            id: test.id ?? index + 1,
+            name: test.name || `generated_test_${index + 1}`,
+            file: test.file || "generated_test",
+            function: test.function || "Unknown function",
+            status: test.status || "Warning",
+            coverage:
+              typeof test.coverage === "number"
+                ? test.coverage
+                : 0,
+            code: test.code || "",
+            language:
+              test.language ||
+              (test.file?.toLowerCase().endsWith(".java")
+                ? "Java"
+                : "Python"),
+          })
+        );
+
+        const backendPythonTests =
+          normalizedTests.filter(
+            (test) =>
+              test.language === "Python" ||
+              test.file?.toLowerCase().endsWith(".py")
+          );
+
+        const backendJavaTests =
+          normalizedTests.filter(
+            (test) =>
+              test.language === "Java" ||
+              test.file?.toLowerCase().endsWith(".java")
+          );
+
+        setPythonTests(
+          backendPythonTests.length > 0
+            ? backendPythonTests
+            : demoPythonTests
+        );
+
+        setJavaTests(
+          backendJavaTests.length > 0
+            ? backendJavaTests
+            : demoJavaTests
+        );
+
+        if (
+          coverageResponse &&
+          typeof coverageResponse.coverage === "number"
+        ) {
+          setBackendCoverage(coverageResponse.coverage);
+        } else if (
+          coverageResponse?.data &&
+          typeof coverageResponse.data.coverage === "number"
+        ) {
+          setBackendCoverage(
+            coverageResponse.data.coverage
+          );
+        } else {
+          setBackendCoverage(null);
+        }
+
+      } catch (error) {
+        console.error(
+          "Unable to load generated tests:",
+          error
+        );
+
+        if (!isMounted) {
+          return;
+        }
+
+        setTestError(
+          error.message ||
+            "Unable to load generated tests from backend."
+        );
+
+        setPythonTests(demoPythonTests);
+        setJavaTests(demoJavaTests);
+        setBackendCoverage(null);
+      } finally {
+        if (isMounted) {
+          setLoadingTests(false);
+        }
+      }
+    };
+
+    loadGeneratedTests();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [projectId]);
+
+  // ---------------------------------------------------------
+  // SELECT CURRENT TEST SET
+  // ---------------------------------------------------------
+
   const tests =
     language === "Python"
       ? pythonTests
       : javaTests;
 
-  const currentTest = tests[selectedTest];
+  // Prevent invalid selected index
+  useEffect(() => {
+    if (tests.length === 0) {
+      setSelectedTest(0);
+      return;
+    }
+
+    if (selectedTest >= tests.length) {
+      setSelectedTest(0);
+    }
+  }, [language, tests.length, selectedTest]);
+
+  const currentTest =
+    tests.length > 0
+      ? tests[selectedTest]
+      : {
+          id: 0,
+          name: "No tests available",
+          file: "No test file",
+          function: "No function",
+          status: "Warning",
+          coverage: 0,
+          code: "No generated tests are available yet.",
+        };
 
   // ---------------------------------------------------------
   // COPY TEST
@@ -220,12 +385,21 @@ class CustomerValidationTest {
   // COVERAGE
   // ---------------------------------------------------------
 
-  const averageCoverage = Math.round(
-    tests.reduce(
-      (total, test) => total + test.coverage,
-      0
-    ) / tests.length
-  );
+  const calculatedCoverage =
+    tests.length > 0
+      ? Math.round(
+          tests.reduce(
+            (total, test) =>
+              total + Number(test.coverage || 0),
+            0
+          ) / tests.length
+        )
+      : 0;
+
+  const averageCoverage =
+    backendCoverage !== null
+      ? backendCoverage
+      : calculatedCoverage;
 
   const passedTests = tests.filter(
     (test) => test.status === "Passed"
@@ -302,6 +476,23 @@ class CustomerValidationTest {
         </button>
 
       </div>
+
+
+      {/* =====================================================
+          TEST STATUS
+      ====================================================== */}
+
+      {loadingTests && (
+        <div className="backend-status">
+          Loading generated tests from CodeOracle backend...
+        </div>
+      )}
+
+      {testError && (
+        <div className="backend-error">
+          {testError}
+        </div>
+      )}
 
 
       {/* =====================================================
@@ -479,6 +670,7 @@ class CustomerValidationTest {
                   </div>
 
                   <div className="test-name">
+
                     <strong>
                       {test.name}
                     </strong>
@@ -486,6 +678,7 @@ class CustomerValidationTest {
                     <span>
                       {test.file}
                     </span>
+
                   </div>
 
                 </div>
@@ -552,6 +745,7 @@ class CustomerValidationTest {
             <button
               className="copy-button"
               onClick={copyCode}
+              disabled={!currentTest.code}
             >
               {copied
                 ? "✓ Copied"
@@ -827,6 +1021,51 @@ class CustomerValidationTest {
           color: #2563eb;
 
           font-weight: 700;
+        }
+
+
+        /* =========================================
+           BACKEND STATUS
+        ========================================= */
+
+        .backend-status {
+          max-width: 1100px;
+
+          margin: 0 auto 15px;
+
+          padding: 11px 14px;
+
+          border: 1px solid #bfdbfe;
+
+          border-radius: 8px;
+
+          background: #eff6ff;
+
+          color: #1d4ed8;
+
+          font-size: 11px;
+
+          text-align: center;
+        }
+
+        .backend-error {
+          max-width: 1100px;
+
+          margin: 0 auto 15px;
+
+          padding: 11px 14px;
+
+          border: 1px solid #fecaca;
+
+          border-radius: 8px;
+
+          background: #fef2f2;
+
+          color: #b91c1c;
+
+          font-size: 11px;
+
+          text-align: center;
         }
 
 
@@ -1276,6 +1515,12 @@ class CustomerValidationTest {
           background: #334155;
 
           color: #ffffff;
+        }
+
+        .copy-button:disabled {
+          opacity: 0.5;
+
+          cursor: not-allowed;
         }
 
 

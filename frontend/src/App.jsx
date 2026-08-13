@@ -44,7 +44,8 @@ function App() {
 
     setProject({
       name: file?.name || "Legacy Project",
-      status: "uploaded",
+      projectId: file?.projectId || null,
+      status: file?.status || "uploaded",
     });
 
     navigateTo("processing");
@@ -109,7 +110,12 @@ function App() {
       <>
         <Processing />
 
-        <ProcessingStatus />
+        <ProcessingStatus
+          isProcessing={true}
+          onComplete={() => {
+            navigateTo("dashboard");
+          }}
+        />
       </>
     );
   };
@@ -121,7 +127,7 @@ function App() {
   const renderDashboard = () => {
     return (
       <>
-        <Dashboard />
+        <Dashboard projectId={project?.projectId} />
 
         <ProjectStats />
 
@@ -131,7 +137,9 @@ function App() {
 
           <DependencyGraph />
 
-          <GeneratedTests />
+          <GeneratedTests
+            projectId={project?.projectId}
+          />
 
           <RefactoredCode />
 

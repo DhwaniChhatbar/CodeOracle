@@ -1,6 +1,14 @@
 import React, { useState } from "react";
+import { generateTests } from "../services/api";
 
-function Dashboard() {
+import GeneratedTests from "../components/GeneratedTests";
+import Explanation from "../components/Explanation";
+import DependencyGraph from "../components/DependencyGraph";
+import RefactoredCode from "../components/RefactoredCode";
+import BreakingChanges from "../components/BreakingChanges";
+import CodeViewer from "../components/CodeViewer";
+
+function Dashboard({ projectId }) {
   const [activeTab, setActiveTab] = useState("overview");
 
   const [project, setProject] = useState({
@@ -12,6 +20,9 @@ function Dashboard() {
     functions: 318,
     dependencies: 57,
   });
+
+  const [isGeneratingTests, setIsGeneratingTests] = useState(false);
+  const [testGenerationError, setTestGenerationError] = useState("");
 
   const tabs = [
     {
@@ -76,6 +87,54 @@ function Dashboard() {
   const handleNewAnalysis = () => {
     window.location.hash = "upload";
   };
+
+  // =========================================================
+  // HANDLE TAB CHANGE
+  // =========================================================
+
+  const handleTabChange = async (tabId) => {
+    if (tabId !== "tests") {
+      setActiveTab(tabId);
+      return;
+    }
+
+    if (!projectId) {
+      setTestGenerationError(
+        "Project ID is missing. Please upload and analyze a project first."
+      );
+
+      return;
+    }
+
+    setTestGenerationError("");
+    setIsGeneratingTests(true);
+
+    try {
+      // First generate and save the tests in the backend.
+      // Only after that succeeds do we open the Tests tab.
+      await generateTests(projectId);
+
+      setActiveTab("tests");
+
+    } catch (error) {
+      console.error(
+        "Failed to generate tests:",
+        error
+      );
+
+      setTestGenerationError(
+        error.message ||
+          "Failed to generate unit tests."
+      );
+
+    } finally {
+      setIsGeneratingTests(false);
+    }
+  };
+
+  // =========================================================
+  // OVERVIEW
+  // =========================================================
 
   const renderOverview = () => {
     return (
@@ -357,7 +416,11 @@ function Dashboard() {
             </div>
 
             <span className="coverage-value">
-              78%
+              {isGeneratingTests
+                ? "..."
+                : testGenerationError
+                ? "--"
+                : "Not run"}
             </span>
 
           </div>
@@ -369,7 +432,9 @@ function Dashboard() {
 
               <div className="coverage-inner">
                 <strong>
-                  78%
+                  {isGeneratingTests
+                    ? "..."
+                    : "--"}
                 </strong>
 
                 <span>
@@ -389,7 +454,7 @@ function Dashboard() {
                 </span>
 
                 <strong>
-                  6,620
+                  Not executed
                 </strong>
 
               </div>
@@ -401,7 +466,9 @@ function Dashboard() {
                 </span>
 
                 <strong>
-                  146
+                  {isGeneratingTests
+                    ? "Generating..."
+                    : "Open Generated Tests"}
                 </strong>
 
               </div>
@@ -413,7 +480,7 @@ function Dashboard() {
                 </span>
 
                 <strong className="passed">
-                  139
+                  Not executed
                 </strong>
 
               </div>
@@ -425,7 +492,7 @@ function Dashboard() {
                 </span>
 
                 <strong className="failed">
-                  7
+                  Not executed
                 </strong>
 
               </div>
@@ -433,6 +500,12 @@ function Dashboard() {
             </div>
 
           </div>
+
+          {testGenerationError && (
+            <div className="test-generation-error">
+              {testGenerationError}
+            </div>
+          )}
 
         </div>
 
@@ -445,7 +518,7 @@ function Dashboard() {
 
           <button
             onClick={() =>
-              setActiveTab("explanation")
+              handleTabChange("explanation")
             }
           >
             <span>
@@ -460,7 +533,7 @@ function Dashboard() {
 
           <button
             onClick={() =>
-              setActiveTab("dependencies")
+              handleTabChange("dependencies")
             }
           >
             <span>
@@ -475,7 +548,7 @@ function Dashboard() {
 
           <button
             onClick={() =>
-              setActiveTab("tests")
+              handleTabChange("tests")
             }
           >
             <span>
@@ -494,7 +567,15 @@ function Dashboard() {
   };
 
 
-  const renderPlaceholder = (title, description, icon) => {
+  // =========================================================
+  // PLACEHOLDER
+  // =========================================================
+
+  const renderPlaceholder = (
+    title,
+    description,
+    icon
+  ) => {
     return (
       <div className="placeholder-page">
 
@@ -523,6 +604,10 @@ function Dashboard() {
   };
 
 
+  // =========================================================
+  // CONTENT
+  // =========================================================
+
   const renderContent = () => {
 
     switch (activeTab) {
@@ -542,24 +627,38 @@ function Dashboard() {
         );
 
       case "tests":
-        return renderPlaceholder(
-          "Generated Unit Tests",
-          "Review automatically generated tests and their coverage.",
-          "✓"
+        return (
+          <>
+            {isGeneratingTests && (
+              <div className="test-generation-banner">
+                Generating unit tests with CodeOracle AI...
+              </div>
+            )}
+
+            {testGenerationError && (
+              <div className="test-generation-error">
+                {testGenerationError}
+              </div>
+            )}
+
+            <GeneratedTests
+              projectId={projectId}
+            />
+          </>
         );
 
       case "refactor":
-        return renderPlaceholder(
-          "Refactored Code",
-          "Review the proposed modern version of your legacy code.",
-          "</>"
+        return (
+          <RefactoredCode
+            projectId={projectId}
+          />
         );
 
       case "breaking":
-        return renderPlaceholder(
-          "Breaking Changes",
-          "Review potentially unsafe changes before applying the modernization.",
-          "!"
+        return (
+          <BreakingChanges
+            projectId={projectId}
+          />
         );
 
       default:
@@ -681,7 +780,7 @@ function Dashboard() {
                 : "tab"
             }
             onClick={() =>
-              setActiveTab(tab.id)
+              handleTabChange(tab.id)
             }
           >
 
@@ -1606,7 +1705,7 @@ function Dashboard() {
         ================================================= */
 
         .coverage-value {
-          color: #16a34a;
+          color: #64748b;
 
           font-family: monospace;
 
@@ -1642,8 +1741,8 @@ function Dashboard() {
 
           background:
             conic-gradient(
-              #16a34a 78%,
-              #e2e8f0 78%
+              #94a3b8 0%,
+              #e2e8f0 0%
             );
         }
 
@@ -1728,6 +1827,46 @@ function Dashboard() {
 
         .coverage-row .failed {
           color: #dc2626;
+        }
+
+
+        .test-generation-banner {
+          margin-bottom: 15px;
+
+          padding: 12px;
+
+          border:
+            1px solid
+            #bfdbfe;
+
+          border-radius: 7px;
+
+          background: #eff6ff;
+
+          color: #2563eb;
+
+          font-size: 8px;
+
+          text-align: center;
+        }
+
+
+        .test-generation-error {
+          margin-top: 15px;
+
+          padding: 10px 12px;
+
+          border:
+            1px solid
+            #fecaca;
+
+          border-radius: 6px;
+
+          background: #fef2f2;
+
+          color: #b91c1c;
+
+          font-size: 7px;
         }
 
 
