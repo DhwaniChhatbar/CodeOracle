@@ -290,10 +290,6 @@ app.post(
                     });
             }
 
-            // ------------------------------------------------
-            // CREATE PROJECT ID
-            // ------------------------------------------------
-
             const projectId =
                 crypto.randomUUID();
 
@@ -356,10 +352,6 @@ app.post(
                     recursive: true
                 }
             );
-
-            // ------------------------------------------------
-            // EXTRACT ZIP
-            // ------------------------------------------------
 
             await fs
                 .createReadStream(
@@ -526,10 +518,6 @@ function extractDependencies(
     const dependencies =
         [];
 
-    // --------------------------------------------------------
-    // PYTHON
-    // --------------------------------------------------------
-
     if (
         file.language ===
         "Python"
@@ -551,10 +539,6 @@ function extractDependencies(
             );
         }
     }
-
-    // --------------------------------------------------------
-    // JAVASCRIPT
-    // --------------------------------------------------------
 
     if (
         file.language ===
@@ -633,10 +617,6 @@ function buildDependencyGraph(
             let targetFile =
                 dependency;
 
-            // ------------------------------------------------
-            // JAVASCRIPT LOCAL IMPORT
-            // ------------------------------------------------
-
             if (
                 file.language ===
                     "JavaScript" &&
@@ -669,10 +649,6 @@ function buildDependencyGraph(
                 }
             }
 
-            // ------------------------------------------------
-            // PYTHON LOCAL MODULE
-            // ------------------------------------------------
-
             if (
                 file.language ===
                 "Python"
@@ -692,10 +668,6 @@ function buildDependencyGraph(
                         possiblePath;
                 }
             }
-
-            // ------------------------------------------------
-            // SAVE RELATIONSHIP
-            // ------------------------------------------------
 
             if (
                 projectFiles.has(
@@ -767,10 +739,6 @@ app.post(
                     files
                 );
 
-            // ------------------------------------------------
-            // ANALYSIS CACHE
-            // ------------------------------------------------
-
             const analysisPath =
                 getProjectAnalysisPath(
                     projectId
@@ -787,6 +755,10 @@ app.post(
                     analysisPath,
                     "dependencies.json"
                 );
+
+            // ------------------------------------------------
+            // ANALYSIS CACHE
+            // ------------------------------------------------
 
             if (
                 fs.existsSync(
@@ -886,11 +858,26 @@ ${codebase}
             // ------------------------------------------------
             // GEMINI ANALYSIS
             // ------------------------------------------------
+            // IMPORTANT:
+            // Gemini is optional.
+            // If Gemini fails because of quota,
+            // static analysis still succeeds.
+            // ------------------------------------------------
 
-            const explanation =
-                await generateGeminiResponse(
-                    prompt
+            let explanation =
+                "AI analysis is currently unavailable. Static code analysis was completed successfully.";
+
+            try {
+                explanation =
+                    await generateGeminiResponse(
+                        prompt
+                    );
+            } catch (geminiError) {
+                console.error(
+                    "Gemini analysis unavailable:",
+                    geminiError.message
                 );
+            }
 
             // ------------------------------------------------
             // SAVE ANALYSIS
@@ -960,11 +947,6 @@ ${codebase}
 
 // ============================================================
 // LOCAL TEST GENERATOR
-// ============================================================
-//
-// IMPORTANT:
-// This endpoint intentionally does NOT call Gemini.
-// This prevents test generation from consuming Gemini quota.
 // ============================================================
 
 app.post(
@@ -1124,11 +1106,9 @@ app.post(
             // PYTHON TESTS
             // =================================================
 
-            // process_order()
             if (pythonMain) {
                 tests.push({
-                    id:
-                        id++,
+                    id: id++,
                     name:
                         "test_process_order",
                     file:
@@ -1156,10 +1136,8 @@ def test_process_order():
 `
                 });
 
-                // Empty list
                 tests.push({
-                    id:
-                        id++,
+                    id: id++,
                     name:
                         "test_process_order_empty",
                     file:
@@ -1192,8 +1170,7 @@ def test_process_order_empty():
 
             if (pythonUtils) {
                 tests.push({
-                    id:
-                        id++,
+                    id: id++,
                     name:
                         "test_calculate_total",
                     file:
@@ -1222,8 +1199,7 @@ def test_calculate_total():
                 });
 
                 tests.push({
-                    id:
-                        id++,
+                    id: id++,
                     name:
                         "test_calculate_total_empty",
                     file:
@@ -1250,8 +1226,7 @@ def test_calculate_total_empty():
                 });
 
                 tests.push({
-                    id:
-                        id++,
+                    id: id++,
                     name:
                         "test_calculate_total_negative_values",
                     file:
@@ -1286,8 +1261,7 @@ def test_calculate_total_negative_values():
 
             if (pythonDatabase) {
                 tests.push({
-                    id:
-                        id++,
+                    id: id++,
                     name:
                         "test_save_order",
                     file:
@@ -1319,11 +1293,9 @@ def test_save_order(capsys):
             // JAVASCRIPT TESTS
             // =================================================
 
-            // processBill()
             if (javascriptApp) {
                 tests.push({
-                    id:
-                        id++,
+                    id: id++,
                     name:
                         "processBill_applies_discount",
                     file:
@@ -1354,8 +1326,7 @@ test(
                 });
 
                 tests.push({
-                    id:
-                        id++,
+                    id: id++,
                     name:
                         "processBill_without_discount",
                     file:
@@ -1392,8 +1363,7 @@ test(
 
             if (javascriptDiscount) {
                 tests.push({
-                    id:
-                        id++,
+                    id: id++,
                     name:
                         "calculateDiscount_above_500",
                     file:
@@ -1424,8 +1394,7 @@ test(
                 });
 
                 tests.push({
-                    id:
-                        id++,
+                    id: id++,
                     name:
                         "calculateDiscount_at_500",
                     file:
@@ -1456,8 +1425,7 @@ test(
                 });
 
                 tests.push({
-                    id:
-                        id++,
+                    id: id++,
                     name:
                         "calculateDiscount_below_500",
                     file:
