@@ -8,8 +8,6 @@ export default defineConfig({
     host: "localhost",
     port: 5173,
 
-    // Allows the frontend to communicate
-    // with your backend running on port 5000
     proxy: {
       "/api": {
         target: "http://localhost:5000",
