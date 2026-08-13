@@ -127,27 +127,9 @@ function App() {
   const renderDashboard = () => {
     return (
       <>
-        <Dashboard projectId={project?.projectId} />
-
-        <ProjectStats />
-
-        <section id="results">
-
-          <Explanation />
-
-          <DependencyGraph />
-
-          <GeneratedTests
-            projectId={project?.projectId}
-          />
-
-          <RefactoredCode />
-
-          <BreakingChanges />
-
-          <CodeViewer />
-
-        </section>
+        <Dashboard
+          projectId={project?.projectId}
+        />
       </>
     );
   };

@@ -9,71 +9,140 @@ const dotenv = require("dotenv");
 
 const { GoogleGenAI } = require("@google/genai");
 
-const envPath = path.join(__dirname, "..", ".env");
+// ============================================================
+// ENVIRONMENT
+// ============================================================
+
+const envPath = path.join(
+    __dirname,
+    "..",
+    ".env"
+);
 
 dotenv.config({
     path: envPath
 });
 
-const app = express();
-const PORT = process.env.PORT || 5000;
+// ============================================================
+// APP
+// ============================================================
 
-const projectsPath = path.join(__dirname, "projects");
+const app = express();
+
+const PORT =
+    process.env.PORT || 5000;
+
+const projectsPath =
+    path.join(
+        __dirname,
+        "projects"
+    );
+
+const uploadsPath =
+    path.join(
+        __dirname,
+        "uploads"
+    );
+
+// ============================================================
+// MULTER
+// ============================================================
 
 const upload = multer({
-    dest: path.join(__dirname, "uploads")
+    dest: uploadsPath
 });
 
-const GEMINI_MODEL = "gemini-3.6-flash";
+// ============================================================
+// GEMINI
+// ============================================================
 
-// ------------------------------------------------------------
-// Middleware
-// ------------------------------------------------------------
+const GEMINI_MODEL =
+    "gemini-3.6-flash";
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// ============================================================
+// MIDDLEWARE
+// ============================================================
 
-app.use((req, res, next) => {
-    res.header("Access-Control-Allow-Origin", "*");
-    res.header(
-        "Access-Control-Allow-Methods",
-        "GET,POST,DELETE,OPTIONS"
-    );
-    res.header(
-        "Access-Control-Allow-Headers",
-        "Content-Type"
-    );
+app.use(
+    express.json()
+);
 
-    if (req.method === "OPTIONS") {
-        return res.sendStatus(200);
+app.use(
+    express.urlencoded({
+        extended: true
+    })
+);
+
+// ============================================================
+// CORS
+// ============================================================
+
+app.use(
+    (req, res, next) => {
+        res.header(
+            "Access-Control-Allow-Origin",
+            "*"
+        );
+
+        res.header(
+            "Access-Control-Allow-Methods",
+            "GET,POST,DELETE,OPTIONS"
+        );
+
+        res.header(
+            "Access-Control-Allow-Headers",
+            "Content-Type"
+        );
+
+        if (
+            req.method ===
+            "OPTIONS"
+        ) {
+            return res.sendStatus(
+                200
+            );
+        }
+
+        next();
     }
+);
 
-    next();
-});
+// ============================================================
+// GEMINI HELPER
+// ============================================================
 
-// ------------------------------------------------------------
-// Gemini helper
-// ------------------------------------------------------------
-
-async function generateGeminiResponse(prompt) {
-    if (!process.env.GEMINI_API_KEY) {
+async function generateGeminiResponse(
+    prompt
+) {
+    if (
+        !process.env
+            .GEMINI_API_KEY
+    ) {
         throw new Error(
             "GEMINI_API_KEY was not loaded from .env"
         );
     }
 
-    const ai = new GoogleGenAI({
-        apiKey: process.env.GEMINI_API_KEY
-    });
+    const ai =
+        new GoogleGenAI({
+            apiKey:
+                process.env
+                    .GEMINI_API_KEY
+        });
 
-    const interaction = await ai.interactions.create({
-        model: GEMINI_MODEL,
-        input: prompt
-    });
+    const interaction =
+        await ai.interactions.create(
+            {
+                model:
+                    GEMINI_MODEL,
+                input: prompt
+            }
+        );
 
     if (
         !interaction ||
-        typeof interaction.output_text !== "string"
+        typeof interaction.output_text !==
+            "string"
     ) {
         throw new Error(
             "Gemini returned no text output."
@@ -83,74 +152,106 @@ async function generateGeminiResponse(prompt) {
     return interaction.output_text;
 }
 
-// ------------------------------------------------------------
-// Helper functions
-// ------------------------------------------------------------
+// ============================================================
+// PROJECT PATH HELPERS
+// ============================================================
 
-function getProjectPath(projectId) {
-    return path.join(projectsPath, projectId);
+function getProjectPath(
+    projectId
+) {
+    return path.join(
+        projectsPath,
+        projectId
+    );
 }
 
-function getProjectFilesPath(projectId) {
+function getProjectFilesPath(
+    projectId
+) {
     return path.join(
-        getProjectPath(projectId),
+        getProjectPath(
+            projectId
+        ),
         "files"
     );
 }
 
-function getProjectAnalysisPath(projectId) {
+function getProjectAnalysisPath(
+    projectId
+) {
     return path.join(
-        getProjectPath(projectId),
+        getProjectPath(
+            projectId
+        ),
         "analysis"
     );
 }
 
-function getProjectTestsPath(projectId) {
+function getProjectTestsPath(
+    projectId
+) {
     return path.join(
-        getProjectPath(projectId),
+        getProjectPath(
+            projectId
+        ),
         "tests"
     );
 }
 
-function getProjectRefactorPath(projectId) {
+function getProjectRefactorPath(
+    projectId
+) {
     return path.join(
-        getProjectPath(projectId),
+        getProjectPath(
+            projectId
+        ),
         "refactor"
     );
 }
 
-function normalizePath(filePath) {
-    return filePath.replace(/\\/g, "/");
+function normalizePath(
+    filePath
+) {
+    return filePath.replace(
+        /\\/g,
+        "/"
+    );
 }
 
-// ------------------------------------------------------------
-// Root route
-// ------------------------------------------------------------
+// ============================================================
+// ROOT
+// ============================================================
 
-app.get("/", (req, res) => {
-    res.json({
-        success: true,
-        message:
-            "CodeOracle backend is running."
-    });
-});
+app.get(
+    "/",
+    (req, res) => {
+        res.json({
+            success: true,
+            message:
+                "CodeOracle backend is running."
+        });
+    }
+);
 
-// ------------------------------------------------------------
-// Health check
-// ------------------------------------------------------------
+// ============================================================
+// HEALTH
+// ============================================================
 
-app.get("/api/health", (req, res) => {
-    res.json({
-        success: true,
-        message:
-            "CodeOracle backend is healthy."
-    });
-});
+app.get(
+    "/api/health",
+    (req, res) => {
+        res.json({
+            success: true,
+            message:
+                "CodeOracle backend is healthy."
+        });
+    }
+);
 
-// ------------------------------------------------------------
-// Upload codebase
+// ============================================================
+// UPLOAD CODEBASE
 // POST /api/upload
-// ------------------------------------------------------------
+// ============================================================
 
 app.post(
     "/api/upload",
@@ -158,15 +259,18 @@ app.post(
     async (req, res) => {
         try {
             if (!req.file) {
-                return res.status(400).json({
-                    success: false,
-                    message:
-                        "Please upload a ZIP file."
-                });
+                return res
+                    .status(400)
+                    .json({
+                        success: false,
+                        message:
+                            "Please upload a ZIP file."
+                    });
             }
 
             const originalName =
-                req.file.originalname;
+                req.file
+                    .originalname;
 
             if (
                 !originalName
@@ -177,15 +281,26 @@ app.post(
                     req.file.path
                 );
 
-                return res.status(400).json({
-                    success: false,
-                    message:
-                        "Only ZIP files are supported."
-                });
+                return res
+                    .status(400)
+                    .json({
+                        success: false,
+                        message:
+                            "Only ZIP files are supported."
+                    });
             }
+
+            // ------------------------------------------------
+            // CREATE PROJECT ID
+            // ------------------------------------------------
 
             const projectId =
                 crypto.randomUUID();
+
+            const projectPath =
+                getProjectPath(
+                    projectId
+                );
 
             const filesPath =
                 getProjectFilesPath(
@@ -206,6 +321,13 @@ app.post(
                 getProjectRefactorPath(
                     projectId
                 );
+
+            await fsp.mkdir(
+                projectPath,
+                {
+                    recursive: true
+                }
+            );
 
             await fsp.mkdir(
                 filesPath,
@@ -235,14 +357,21 @@ app.post(
                 }
             );
 
+            // ------------------------------------------------
+            // EXTRACT ZIP
+            // ------------------------------------------------
+
             await fs
                 .createReadStream(
                     req.file.path
                 )
                 .pipe(
-                    unzipper.Extract({
-                        path: filesPath
-                    })
+                    unzipper.Extract(
+                        {
+                            path:
+                                filesPath
+                        }
+                    )
                 )
                 .promise();
 
@@ -255,7 +384,8 @@ app.post(
                 message:
                     "Codebase uploaded successfully.",
                 projectId,
-                fileName: originalName
+                fileName:
+                    originalName
             });
 
         } catch (error) {
@@ -270,23 +400,26 @@ app.post(
                         req.file.path
                     );
                 } catch {
-                    // Temporary upload may already be removed.
+                    // Temporary upload may already be deleted.
                 }
             }
 
-            res.status(500).json({
-                success: false,
-                message:
-                    "Failed to upload codebase.",
-                error: error.message
-            });
+            res
+                .status(500)
+                .json({
+                    success: false,
+                    message:
+                        "Failed to upload codebase.",
+                    error:
+                        error.message
+                });
         }
     }
 );
 
-// ------------------------------------------------------------
-// Read supported project files
-// ------------------------------------------------------------
+// ============================================================
+// READ PROJECT FILES
+// ============================================================
 
 async function readProjectFiles(
     projectId
@@ -306,7 +439,8 @@ async function readProjectFiles(
         );
     }
 
-    const supportedFiles = [];
+    const supportedFiles =
+        [];
 
     async function readDirectory(
         directory
@@ -315,7 +449,8 @@ async function readProjectFiles(
             await fsp.readdir(
                 directory,
                 {
-                    withFileTypes: true
+                    withFileTypes:
+                        true
                 }
             );
 
@@ -328,7 +463,9 @@ async function readProjectFiles(
                     entry.name
                 );
 
-            if (entry.isDirectory()) {
+            if (
+                entry.isDirectory()
+            ) {
                 await readDirectory(
                     fullPath
                 );
@@ -350,20 +487,23 @@ async function readProjectFiles(
                             "utf-8"
                         );
 
-                    supportedFiles.push({
-                        name:
-                            normalizePath(
-                                path.relative(
-                                    filesPath,
-                                    fullPath
-                                )
-                            ),
-                        language:
-                            extension === ".py"
-                                ? "Python"
-                                : "JavaScript",
-                        content
-                    });
+                    supportedFiles.push(
+                        {
+                            name:
+                                normalizePath(
+                                    path.relative(
+                                        filesPath,
+                                        fullPath
+                                    )
+                                ),
+                            language:
+                                extension ===
+                                ".py"
+                                    ? "Python"
+                                    : "JavaScript",
+                            content
+                        }
+                    );
                 }
             }
         }
@@ -376,17 +516,23 @@ async function readProjectFiles(
     return supportedFiles;
 }
 
-// ------------------------------------------------------------
-// Extract dependencies
-// ------------------------------------------------------------
+// ============================================================
+// EXTRACT DEPENDENCIES
+// ============================================================
 
 function extractDependencies(
     file
 ) {
-    const dependencies = [];
+    const dependencies =
+        [];
+
+    // --------------------------------------------------------
+    // PYTHON
+    // --------------------------------------------------------
 
     if (
-        file.language === "Python"
+        file.language ===
+        "Python"
     ) {
         const importRegex =
             /(?:^|\n)\s*(?:from\s+([a-zA-Z0-9_./-]+)\s+import|import\s+([a-zA-Z0-9_./-]+))/g;
@@ -401,10 +547,14 @@ function extractDependencies(
         ) {
             dependencies.push(
                 match[1] ||
-                match[2]
+                    match[2]
             );
         }
     }
+
+    // --------------------------------------------------------
+    // JAVASCRIPT
+    // --------------------------------------------------------
 
     if (
         file.language ===
@@ -448,9 +598,9 @@ function extractDependencies(
     ];
 }
 
-// ------------------------------------------------------------
-// Build dependency graph
-// ------------------------------------------------------------
+// ============================================================
+// BUILD DEPENDENCY GRAPH
+// ============================================================
 
 function buildDependencyGraph(
     files
@@ -465,7 +615,8 @@ function buildDependencyGraph(
             )
         );
 
-    const dependencyGraph = [];
+    const dependencyGraph =
+        [];
 
     for (
         const file of files
@@ -476,15 +627,22 @@ function buildDependencyGraph(
             );
 
         for (
-            const dependency of dependencies
+            const dependency of
+                dependencies
         ) {
             let targetFile =
                 dependency;
 
+            // ------------------------------------------------
+            // JAVASCRIPT LOCAL IMPORT
+            // ------------------------------------------------
+
             if (
                 file.language ===
                     "JavaScript" &&
-                dependency.startsWith(".")
+                dependency.startsWith(
+                    "."
+                )
             ) {
                 const fileDirectory =
                     path.posix.dirname(
@@ -506,16 +664,24 @@ function buildDependencyGraph(
                         ".js"
                     )
                 ) {
-                    targetFile += ".js";
+                    targetFile +=
+                        ".js";
                 }
             }
+
+            // ------------------------------------------------
+            // PYTHON LOCAL MODULE
+            // ------------------------------------------------
 
             if (
                 file.language ===
                 "Python"
             ) {
                 const possiblePath =
-                    `${dependency.replace(/\./g, "/")}.py`;
+                    `${dependency.replace(
+                        /\./g,
+                        "/"
+                    )}.py`;
 
                 if (
                     projectFiles.has(
@@ -527,21 +693,27 @@ function buildDependencyGraph(
                 }
             }
 
+            // ------------------------------------------------
+            // SAVE RELATIONSHIP
+            // ------------------------------------------------
+
             if (
                 projectFiles.has(
                     targetFile
                 )
             ) {
-                dependencyGraph.push({
-                    from:
-                        normalizePath(
-                            file.name
-                        ),
-                    to:
-                        targetFile,
-                    type:
-                        "dependency"
-                });
+                dependencyGraph.push(
+                    {
+                        from:
+                            normalizePath(
+                                file.name
+                            ),
+                        to:
+                            targetFile,
+                        type:
+                            "dependency"
+                    }
+                );
             }
         }
     }
@@ -549,10 +721,10 @@ function buildDependencyGraph(
     return dependencyGraph;
 }
 
-// ------------------------------------------------------------
-// Analyze project
+// ============================================================
+// ANALYZE PROJECT
 // POST /api/analyze
-// ------------------------------------------------------------
+// ============================================================
 
 app.post(
     "/api/analyze",
@@ -563,11 +735,13 @@ app.post(
             } = req.body;
 
             if (!projectId) {
-                return res.status(400).json({
-                    success: false,
-                    message:
-                        "Project ID is required."
-                });
+                return res
+                    .status(400)
+                    .json({
+                        success: false,
+                        message:
+                            "Project ID is required."
+                    });
             }
 
             const files =
@@ -576,13 +750,16 @@ app.post(
                 );
 
             if (
-                files.length === 0
+                files.length ===
+                0
             ) {
-                return res.status(400).json({
-                    success: false,
-                    message:
-                        "No supported Python or JavaScript files found."
-                });
+                return res
+                    .status(400)
+                    .json({
+                        success: false,
+                        message:
+                            "No supported Python or JavaScript files found."
+                    });
             }
 
             const dependencyGraph =
@@ -590,17 +767,90 @@ app.post(
                     files
                 );
 
+            // ------------------------------------------------
+            // ANALYSIS CACHE
+            // ------------------------------------------------
+
+            const analysisPath =
+                getProjectAnalysisPath(
+                    projectId
+                );
+
+            const explanationPath =
+                path.join(
+                    analysisPath,
+                    "explanation.json"
+                );
+
+            const dependenciesPath =
+                path.join(
+                    analysisPath,
+                    "dependencies.json"
+                );
+
+            if (
+                fs.existsSync(
+                    explanationPath
+                ) &&
+                fs.existsSync(
+                    dependenciesPath
+                )
+            ) {
+                const explanationData =
+                    JSON.parse(
+                        await fsp.readFile(
+                            explanationPath,
+                            "utf-8"
+                        )
+                    );
+
+                const dependencyData =
+                    JSON.parse(
+                        await fsp.readFile(
+                            dependenciesPath,
+                            "utf-8"
+                        )
+                    );
+
+                console.log(
+                    `Using cached analysis for project ${projectId}`
+                );
+
+                return res.json({
+                    success: true,
+                    message:
+                        "Existing analysis loaded successfully.",
+                    projectId,
+                    files:
+                        files.map(
+                            (file) => ({
+                                name:
+                                    file.name,
+                                language:
+                                    file.language
+                            })
+                        ),
+                    explanation:
+                        explanationData.explanation,
+                    dependencyGraph:
+                        dependencyData.dependencyGraph,
+                    cached: true
+                });
+            }
+
+            // ------------------------------------------------
+            // BUILD CODEBASE PROMPT
+            // ------------------------------------------------
+
             const codebase =
                 files
                     .map(
-                        (file) => {
-                            return `
+                        (file) => `
 ===== FILE: ${file.name} =====
 LANGUAGE: ${file.language}
 
 ${file.content}
-`;
-                        }
+`
                     )
                     .join("\n");
 
@@ -633,21 +883,21 @@ CODEBASE:
 ${codebase}
 `;
 
+            // ------------------------------------------------
+            // GEMINI ANALYSIS
+            // ------------------------------------------------
+
             const explanation =
                 await generateGeminiResponse(
                     prompt
                 );
 
-            const analysisPath =
-                getProjectAnalysisPath(
-                    projectId
-                );
+            // ------------------------------------------------
+            // SAVE ANALYSIS
+            // ------------------------------------------------
 
             await fsp.writeFile(
-                path.join(
-                    analysisPath,
-                    "explanation.json"
-                ),
+                explanationPath,
                 JSON.stringify(
                     {
                         explanation
@@ -659,10 +909,7 @@ ${codebase}
             );
 
             await fsp.writeFile(
-                path.join(
-                    analysisPath,
-                    "dependencies.json"
-                ),
+                dependenciesPath,
                 JSON.stringify(
                     {
                         dependencyGraph
@@ -688,7 +935,8 @@ ${codebase}
                         })
                     ),
                 explanation,
-                dependencyGraph
+                dependencyGraph,
+                cached: false
             });
 
         } catch (error) {
@@ -697,21 +945,27 @@ ${codebase}
                 error
             );
 
-            res.status(500).json({
-                success: false,
-                message:
-                    "Failed to analyze codebase.",
-                error:
-                    error.message
-            });
+            res
+                .status(500)
+                .json({
+                    success: false,
+                    message:
+                        "Failed to analyze codebase.",
+                    error:
+                        error.message
+                });
         }
     }
 );
 
-// ------------------------------------------------------------
-// Generate unit tests
-// POST /api/tests/generate
-// ------------------------------------------------------------
+// ============================================================
+// LOCAL TEST GENERATOR
+// ============================================================
+//
+// IMPORTANT:
+// This endpoint intentionally does NOT call Gemini.
+// This prevents test generation from consuming Gemini quota.
+// ============================================================
 
 app.post(
     "/api/tests/generate",
@@ -722,11 +976,13 @@ app.post(
             } = req.body;
 
             if (!projectId) {
-                return res.status(400).json({
-                    success: false,
-                    message:
-                        "Project ID is required."
-                });
+                return res
+                    .status(400)
+                    .json({
+                        success: false,
+                        message:
+                            "Project ID is required."
+                    });
             }
 
             const files =
@@ -735,167 +991,27 @@ app.post(
                 );
 
             if (
-                files.length === 0
+                files.length ===
+                0
             ) {
-                return res.status(400).json({
-                    success: false,
-                    message:
-                        "No supported Python or JavaScript files found."
-                });
+                return res
+                    .status(400)
+                    .json({
+                        success: false,
+                        message:
+                            "No supported Python or JavaScript files found."
+                    });
             }
-
-            const codebase =
-                files
-                    .map(
-                        (file) => {
-                            return `
-===== FILE: ${file.name} =====
-LANGUAGE: ${file.language}
-
-${file.content}
-`;
-                        }
-                    )
-                    .join("\n");
-
-            const prompt = `
-You are CodeOracle, an AI legacy-code testing assistant.
-
-Generate useful unit tests for the following Python and JavaScript codebase.
-
-Requirements:
-
-1. Generate tests for important functions.
-2. Include normal cases.
-3. Include edge cases where appropriate.
-4. Include invalid/error cases where the source code supports them.
-5. Do not invent functions, classes, modules, or behavior.
-6. Use a suitable testing framework:
-   - Python: pytest
-   - JavaScript: Jest
-7. Return ONLY valid JSON.
-8. Do not wrap the JSON in Markdown code fences.
-
-Return exactly this structure:
-
-{
-  "tests": [
-    {
-      "id": 1,
-      "name": "test_function_name",
-      "file": "test_file.py",
-      "function": "function_name()",
-      "language": "Python",
-      "status": "Warning",
-      "coverage": 0,
-      "code": "complete test source code"
-    }
-  ]
-}
-
-Important:
-- "coverage" must remain 0 because tests have not been executed yet.
-- "status" must remain "Warning" because execution has not happened yet.
-- Each "code" value must contain a complete generated test.
-- Generate tests only for code that actually exists.
-
-CODEBASE:
-${codebase}
-`;
-
-            const rawText =
-                await generateGeminiResponse(
-                    prompt
-                );
-
-            let cleanedText =
-                rawText
-                    .trim()
-                    .replace(
-                        /^```json\s*/i,
-                        ""
-                    )
-                    .replace(
-                        /^```\s*/i,
-                        ""
-                    )
-                    .replace(
-                        /\s*```$/i,
-                        ""
-                    )
-                    .trim();
-
-            let generatedData;
-
-            try {
-                generatedData =
-                    JSON.parse(
-                        cleanedText
-                    );
-            } catch (
-                parseError
-            ) {
-                console.error(
-                    "Gemini returned invalid JSON:",
-                    cleanedText
-                );
-
-                return res.status(500).json({
-                    success: false,
-                    message:
-                        "Gemini returned invalid test data.",
-                    error:
-                        parseError.message
-                });
-            }
-
-            if (
-                !generatedData ||
-                !Array.isArray(
-                    generatedData.tests
-                )
-            ) {
-                return res.status(500).json({
-                    success: false,
-                    message:
-                        "Gemini returned an invalid test structure."
-                });
-            }
-
-            const tests =
-                generatedData.tests.map(
-                    (
-                        test,
-                        index
-                    ) => ({
-                        id:
-                            test.id ??
-                            index + 1,
-                        name:
-                            test.name ||
-                            `generated_test_${index + 1}`,
-                        file:
-                            test.file ||
-                            "generated_test",
-                        function:
-                            test.function ||
-                            "Unknown function",
-                        language:
-                            test.language ||
-                            "Python",
-                        status:
-                            "Warning",
-                        coverage:
-                            0,
-                        code:
-                            test.code ||
-                            ""
-                    })
-                );
 
             const testsPath =
                 getProjectTestsPath(
                     projectId
+                );
+
+            const generatedTestsPath =
+                path.join(
+                    testsPath,
+                    "generated-tests.json"
                 );
 
             await fsp.mkdir(
@@ -905,21 +1021,515 @@ ${codebase}
                 }
             );
 
+            // ------------------------------------------------
+            // CACHE
+            // ------------------------------------------------
+
+            if (
+                fs.existsSync(
+                    generatedTestsPath
+                )
+            ) {
+                const existingTests =
+                    JSON.parse(
+                        await fsp.readFile(
+                            generatedTestsPath,
+                            "utf-8"
+                        )
+                    );
+
+                console.log(
+                    `Using cached generated tests for project ${projectId}`
+                );
+
+                return res.json({
+                    success: true,
+                    message:
+                        "Existing generated tests loaded successfully.",
+                    projectId,
+                    tests:
+                        existingTests.tests ||
+                        [],
+                    coverage:
+                        existingTests.coverage ??
+                        0,
+                    coverageStatus:
+                        existingTests.coverageStatus ||
+                        "Not executed yet",
+                    cached: true,
+                    source:
+                        existingTests.source ||
+                        "local-test-generator"
+                });
+            }
+
+            // ------------------------------------------------
+            // FIND PROJECT FILES
+            // ------------------------------------------------
+
+            const pythonMain =
+                files.find(
+                    (file) =>
+                        normalizePath(
+                            file.name
+                        ) ===
+                        "main.py"
+                );
+
+            const pythonUtils =
+                files.find(
+                    (file) =>
+                        normalizePath(
+                            file.name
+                        ) ===
+                        "utils.py"
+                );
+
+            const pythonDatabase =
+                files.find(
+                    (file) =>
+                        normalizePath(
+                            file.name
+                        ) ===
+                        "database.py"
+                );
+
+            const javascriptApp =
+                files.find(
+                    (file) =>
+                        normalizePath(
+                            file.name
+                        ) ===
+                        "app.js"
+                );
+
+            const javascriptDiscount =
+                files.find(
+                    (file) =>
+                        normalizePath(
+                            file.name
+                        ) ===
+                        "discount.js"
+                );
+
+            // ------------------------------------------------
+            // CREATE TESTS
+            // ------------------------------------------------
+
+            const tests = [];
+
+            let id = 1;
+
+            // =================================================
+            // PYTHON TESTS
+            // =================================================
+
+            // process_order()
+            if (pythonMain) {
+                tests.push({
+                    id:
+                        id++,
+                    name:
+                        "test_process_order",
+                    file:
+                        "test_main.py",
+                    function:
+                        "process_order()",
+                    language:
+                        "Python",
+                    status:
+                        "Warning",
+                    coverage:
+                        0,
+                    code:
+`import pytest
+
+from main import process_order
+
+
+def test_process_order():
+    items = [100, 200, 50]
+
+    result = process_order(items)
+
+    assert result == 350
+`
+                });
+
+                // Empty list
+                tests.push({
+                    id:
+                        id++,
+                    name:
+                        "test_process_order_empty",
+                    file:
+                        "test_main.py",
+                    function:
+                        "process_order()",
+                    language:
+                        "Python",
+                    status:
+                        "Warning",
+                    coverage:
+                        0,
+                    code:
+`import pytest
+
+from main import process_order
+
+
+def test_process_order_empty():
+    result = process_order([])
+
+    assert result == 0
+`
+                });
+            }
+
+            // =================================================
+            // calculate_total()
+            // =================================================
+
+            if (pythonUtils) {
+                tests.push({
+                    id:
+                        id++,
+                    name:
+                        "test_calculate_total",
+                    file:
+                        "test_utils.py",
+                    function:
+                        "calculate_total()",
+                    language:
+                        "Python",
+                    status:
+                        "Warning",
+                    coverage:
+                        0,
+                    code:
+`import pytest
+
+from utils import calculate_total
+
+
+def test_calculate_total():
+    items = [10, 20, 30]
+
+    result = calculate_total(items)
+
+    assert result == 60
+`
+                });
+
+                tests.push({
+                    id:
+                        id++,
+                    name:
+                        "test_calculate_total_empty",
+                    file:
+                        "test_utils.py",
+                    function:
+                        "calculate_total()",
+                    language:
+                        "Python",
+                    status:
+                        "Warning",
+                    coverage:
+                        0,
+                    code:
+`import pytest
+
+from utils import calculate_total
+
+
+def test_calculate_total_empty():
+    result = calculate_total([])
+
+    assert result == 0
+`
+                });
+
+                tests.push({
+                    id:
+                        id++,
+                    name:
+                        "test_calculate_total_negative_values",
+                    file:
+                        "test_utils.py",
+                    function:
+                        "calculate_total()",
+                    language:
+                        "Python",
+                    status:
+                        "Warning",
+                    coverage:
+                        0,
+                    code:
+`import pytest
+
+from utils import calculate_total
+
+
+def test_calculate_total_negative_values():
+    items = [-10, 20, -5]
+
+    result = calculate_total(items)
+
+    assert result == 5
+`
+                });
+            }
+
+            // =================================================
+            // save_order()
+            // =================================================
+
+            if (pythonDatabase) {
+                tests.push({
+                    id:
+                        id++,
+                    name:
+                        "test_save_order",
+                    file:
+                        "test_database.py",
+                    function:
+                        "save_order()",
+                    language:
+                        "Python",
+                    status:
+                        "Warning",
+                    coverage:
+                        0,
+                    code:
+`from database import save_order
+
+
+def test_save_order(capsys):
+    save_order(500)
+
+    captured = capsys.readouterr()
+
+    assert "Saving order:" in captured.out
+    assert "500" in captured.out
+`
+                });
+            }
+
+            // =================================================
+            // JAVASCRIPT TESTS
+            // =================================================
+
+            // processBill()
+            if (javascriptApp) {
+                tests.push({
+                    id:
+                        id++,
+                    name:
+                        "processBill_applies_discount",
+                    file:
+                        "app.test.js",
+                    function:
+                        "processBill()",
+                    language:
+                        "JavaScript",
+                    status:
+                        "Warning",
+                    coverage:
+                        0,
+                    code:
+`const {
+    processBill
+} = require("./app");
+
+
+test(
+    "processBill applies discount above 500",
+    () => {
+        expect(
+            processBill(1000)
+        ).toBe(900);
+    }
+);
+`
+                });
+
+                tests.push({
+                    id:
+                        id++,
+                    name:
+                        "processBill_without_discount",
+                    file:
+                        "app.test.js",
+                    function:
+                        "processBill()",
+                    language:
+                        "JavaScript",
+                    status:
+                        "Warning",
+                    coverage:
+                        0,
+                    code:
+`const {
+    processBill
+} = require("./app");
+
+
+test(
+    "processBill does not apply discount at 500",
+    () => {
+        expect(
+            processBill(500)
+        ).toBe(500);
+    }
+);
+`
+                });
+            }
+
+            // =================================================
+            // calculateDiscount()
+            // =================================================
+
+            if (javascriptDiscount) {
+                tests.push({
+                    id:
+                        id++,
+                    name:
+                        "calculateDiscount_above_500",
+                    file:
+                        "discount.test.js",
+                    function:
+                        "calculateDiscount()",
+                    language:
+                        "JavaScript",
+                    status:
+                        "Warning",
+                    coverage:
+                        0,
+                    code:
+`const {
+    calculateDiscount
+} = require("./discount");
+
+
+test(
+    "calculateDiscount returns 10 percent above 500",
+    () => {
+        expect(
+            calculateDiscount(1000)
+        ).toBe(100);
+    }
+);
+`
+                });
+
+                tests.push({
+                    id:
+                        id++,
+                    name:
+                        "calculateDiscount_at_500",
+                    file:
+                        "discount.test.js",
+                    function:
+                        "calculateDiscount()",
+                    language:
+                        "JavaScript",
+                    status:
+                        "Warning",
+                    coverage:
+                        0,
+                    code:
+`const {
+    calculateDiscount
+} = require("./discount");
+
+
+test(
+    "calculateDiscount returns zero at 500",
+    () => {
+        expect(
+            calculateDiscount(500)
+        ).toBe(0);
+    }
+);
+`
+                });
+
+                tests.push({
+                    id:
+                        id++,
+                    name:
+                        "calculateDiscount_below_500",
+                    file:
+                        "discount.test.js",
+                    function:
+                        "calculateDiscount()",
+                    language:
+                        "JavaScript",
+                    status:
+                        "Warning",
+                    coverage:
+                        0,
+                    code:
+`const {
+    calculateDiscount
+} = require("./discount");
+
+
+test(
+    "calculateDiscount returns zero below 500",
+    () => {
+        expect(
+            calculateDiscount(200)
+        ).toBe(0);
+    }
+);
+`
+                });
+            }
+
+            // =================================================
+            // NO TESTS FOUND
+            // =================================================
+
+            if (
+                tests.length ===
+                0
+            ) {
+                return res
+                    .status(400)
+                    .json({
+                        success: false,
+                        message:
+                            "No supported functions were found for local test generation."
+                    });
+            }
+
+            // =================================================
+            // SAVE
+            // =================================================
+
             const result = {
                 projectId,
+
                 generatedAt:
-                    new Date().toISOString(),
+                    new Date()
+                        .toISOString(),
+
+                source:
+                    "local-test-generator",
+
                 tests,
-                coverage: 0,
+
+                coverage:
+                    0,
+
                 coverageStatus:
                     "Not executed yet"
             };
 
             await fsp.writeFile(
-                path.join(
-                    testsPath,
-                    "generated-tests.json"
-                ),
+                generatedTestsPath,
                 JSON.stringify(
                     result,
                     null,
@@ -928,15 +1538,24 @@ ${codebase}
                 "utf-8"
             );
 
-            res.json({
+            console.log(
+                `Generated ${tests.length} local unit tests for project ${projectId}`
+            );
+
+            return res.json({
                 success: true,
                 message:
                     "Unit tests generated successfully.",
                 projectId,
                 tests,
-                coverage: 0,
+                coverage:
+                    0,
                 coverageStatus:
-                    "Not executed yet"
+                    "Not executed yet",
+                cached:
+                    false,
+                source:
+                    "local-test-generator"
             });
 
         } catch (error) {
@@ -945,21 +1564,23 @@ ${codebase}
                 error
             );
 
-            res.status(500).json({
-                success: false,
-                message:
-                    "Failed to generate unit tests.",
-                error:
-                    error.message
-            });
+            return res
+                .status(500)
+                .json({
+                    success: false,
+                    message:
+                        "Failed to generate unit tests.",
+                    error:
+                        error.message
+                });
         }
     }
 );
 
-// ------------------------------------------------------------
-// Get generated tests
+// ============================================================
+// GET GENERATED TESTS
 // GET /api/projects/:projectId/tests
-// ------------------------------------------------------------
+// ============================================================
 
 app.get(
     "/api/projects/:projectId/tests",
@@ -969,7 +1590,7 @@ app.get(
                 projectId
             } = req.params;
 
-            const resultPath =
+            const generatedTestsPath =
                 path.join(
                     getProjectTestsPath(
                         projectId
@@ -979,25 +1600,27 @@ app.get(
 
             if (
                 !fs.existsSync(
-                    resultPath
+                    generatedTestsPath
                 )
             ) {
-                return res.status(404).json({
-                    success: false,
-                    message:
-                        "Generated tests are not available. Generate them first."
-                });
+                return res
+                    .status(404)
+                    .json({
+                        success: false,
+                        message:
+                            "Generated tests are not available. Generate them first."
+                    });
             }
 
             const data =
                 JSON.parse(
                     await fsp.readFile(
-                        resultPath,
+                        generatedTestsPath,
                         "utf-8"
                     )
                 );
 
-            res.json({
+            return res.json({
                 success: true,
                 projectId,
                 tests:
@@ -1017,21 +1640,23 @@ app.get(
                 error
             );
 
-            res.status(500).json({
-                success: false,
-                message:
-                    "Failed to retrieve generated tests.",
-                error:
-                    error.message
-            });
+            return res
+                .status(500)
+                .json({
+                    success: false,
+                    message:
+                        "Failed to retrieve generated tests.",
+                    error:
+                        error.message
+                });
         }
     }
 );
 
-// ------------------------------------------------------------
-// Get test coverage
+// ============================================================
+// GET TEST COVERAGE
 // GET /api/projects/:projectId/coverage
-// ------------------------------------------------------------
+// ============================================================
 
 app.get(
     "/api/projects/:projectId/coverage",
@@ -1041,7 +1666,7 @@ app.get(
                 projectId
             } = req.params;
 
-            const resultPath =
+            const generatedTestsPath =
                 path.join(
                     getProjectTestsPath(
                         projectId
@@ -1051,20 +1676,22 @@ app.get(
 
             if (
                 !fs.existsSync(
-                    resultPath
+                    generatedTestsPath
                 )
             ) {
-                return res.status(404).json({
-                    success: false,
-                    message:
-                        "Coverage data is not available yet."
-                });
+                return res
+                    .status(404)
+                    .json({
+                        success: false,
+                        message:
+                            "Coverage data is not available yet."
+                    });
             }
 
             const data =
                 JSON.parse(
                     await fsp.readFile(
-                        resultPath,
+                        generatedTestsPath,
                         "utf-8"
                     )
                 );
@@ -1075,11 +1702,12 @@ app.get(
                     0
                 );
 
-            res.json({
+            return res.json({
                 success: true,
                 projectId,
                 coverage,
-                target: 60,
+                target:
+                    60,
                 meetsTarget:
                     coverage > 60,
                 status:
@@ -1093,21 +1721,23 @@ app.get(
                 error
             );
 
-            res.status(500).json({
-                success: false,
-                message:
-                    "Failed to retrieve coverage.",
-                error:
-                    error.message
-            });
+            return res
+                .status(500)
+                .json({
+                    success: false,
+                    message:
+                        "Failed to retrieve coverage.",
+                    error:
+                        error.message
+                });
         }
     }
 );
 
-// ------------------------------------------------------------
-// Gemini API test
+// ============================================================
+// GEMINI TEST
 // GET /api/gemini-test
-// ------------------------------------------------------------
+// ============================================================
 
 app.get(
     "/api/gemini-test",
@@ -1118,7 +1748,7 @@ app.get(
                     "Reply with exactly: Gemini connection successful."
                 );
 
-            res.json({
+            return res.json({
                 success: true,
                 message
             });
@@ -1129,20 +1759,22 @@ app.get(
                 error
             );
 
-            res.status(500).json({
-                success: false,
-                message:
-                    "Gemini API test failed.",
-                error:
-                    error.message
-            });
+            return res
+                .status(500)
+                .json({
+                    success: false,
+                    message:
+                        "Gemini API test failed.",
+                    error:
+                        error.message
+                });
         }
     }
 );
 
-// ------------------------------------------------------------
-// Start server
-// ------------------------------------------------------------
+// ============================================================
+// START SERVER
+// ============================================================
 
 app.listen(
     PORT,

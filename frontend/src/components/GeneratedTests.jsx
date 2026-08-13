@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+
 import {
   getGeneratedTests,
   getTestCoverage,
@@ -10,16 +11,21 @@ function GeneratedTests({ projectId }) {
   const [language, setLanguage] = useState("Python");
 
   const [pythonTests, setPythonTests] = useState([]);
-  const [javaTests, setJavaTests] = useState([]);
+  const [javascriptTests, setJavascriptTests] =
+    useState([]);
 
-  const [backendCoverage, setBackendCoverage] = useState(null);
-  const [loadingTests, setLoadingTests] = useState(false);
-  const [testError, setTestError] = useState("");
+  const [backendCoverage, setBackendCoverage] =
+    useState(null);
 
-  // ---------------------------------------------------------
-  // DEMO GENERATED TESTS
-  // Used as fallback until backend data is available.
-  // ---------------------------------------------------------
+  const [loadingTests, setLoadingTests] =
+    useState(false);
+
+  const [testError, setTestError] =
+    useState("");
+
+  // =========================================================
+  // DEMO FALLBACK TESTS
+  // =========================================================
 
   const demoPythonTests = [
     {
@@ -27,9 +33,10 @@ function GeneratedTests({ projectId }) {
       name: "test_customer_creation",
       file: "test_customer.py",
       function: "create_customer()",
-      status: "Passed",
-      coverage: 92,
+      status: "Warning",
+      coverage: 0,
       code: `import pytest
+
 from customer import create_customer
 
 
@@ -50,9 +57,10 @@ def test_customer_creation():
       name: "test_invalid_email",
       file: "test_customer.py",
       function: "validate_email()",
-      status: "Passed",
-      coverage: 88,
+      status: "Warning",
+      coverage: 0,
       code: `import pytest
+
 from customer import validate_email
 
 
@@ -64,140 +72,73 @@ def test_invalid_email():
     assert result is False
 `,
     },
-
-    {
-      id: 3,
-      name: "test_account_balance",
-      file: "test_account.py",
-      function: "get_balance()",
-      status: "Passed",
-      coverage: 85,
-      code: `import pytest
-from account import get_balance
-
-
-def test_account_balance():
-    balance = get_balance(
-        "ACC001"
-    )
-
-    assert isinstance(balance, (int, float))
-    assert balance >= 0
-`,
-    },
-
-    {
-      id: 4,
-      name: "test_transaction",
-      file: "test_transaction.py",
-      function: "create_transaction()",
-      status: "Passed",
-      coverage: 81,
-      code: `import pytest
-from transaction import create_transaction
-
-
-def test_transaction():
-    transaction = create_transaction(
-        "ACC001",
-        500
-    )
-
-    assert transaction is not None
-    assert transaction["amount"] == 500
-`,
-    },
-
-    {
-      id: 5,
-      name: "test_negative_amount",
-      file: "test_transaction.py",
-      function: "create_transaction()",
-      status: "Warning",
-      coverage: 74,
-      code: `import pytest
-from transaction import create_transaction
-
-
-def test_negative_amount():
-    with pytest.raises(ValueError):
-        create_transaction(
-            "ACC001",
-            -100
-        )
-`,
-    },
   ];
 
-  const demoJavaTests = [
+  const demoJavascriptTests = [
     {
       id: 1,
-      name: "testCustomerCreation",
-      file: "CustomerTest.java",
-      function: "createCustomer()",
-      status: "Passed",
-      coverage: 91,
-      code: `import org.junit.jupiter.api.Test;
+      name: "processBill_applies_discount",
+      file: "app.test.js",
+      function: "processBill()",
+      status: "Warning",
+      coverage: 0,
+      code: `const {
+    processBill
+} = require("./app");
 
-import static org.junit.jupiter.api.Assertions.*;
 
-class CustomerTest {
-
-    @Test
-    void testCustomerCreation() {
-        Customer customer =
-            CustomerService.createCustomer(
-                "Pari",
-                "par@example.com"
-            );
-
-        assertNotNull(customer);
-        assertEquals(
-            "Pari",
-            customer.getName()
-        );
+test(
+    "processBill applies discount above 500",
+    () => {
+        expect(
+            processBill(1000)
+        ).toBe(900);
     }
-}`,
+);
+`,
     },
 
     {
       id: 2,
-      name: "testInvalidEmail",
-      file: "CustomerTest.java",
-      function: "validateEmail()",
-      status: "Passed",
-      coverage: 86,
-      code: `import org.junit.jupiter.api.Test;
+      name: "calculateDiscount_at_500",
+      file: "discount.test.js",
+      function: "calculateDiscount()",
+      status: "Warning",
+      coverage: 0,
+      code: `const {
+    calculateDiscount
+} = require("./discount");
 
-import static org.junit.jupiter.api.Assertions.*;
 
-class CustomerValidationTest {
-
-    @Test
-    void testInvalidEmail() {
-
-        boolean result =
-            CustomerService.validateEmail(
-                "invalid-email"
-            );
-
-        assertFalse(result);
+test(
+    "calculateDiscount returns zero at 500",
+    () => {
+        expect(
+            calculateDiscount(500)
+        ).toBe(0);
     }
-}`,
+);
+`,
     },
   ];
 
-  // ---------------------------------------------------------
-  // FETCH GENERATED TESTS FROM BACKEND
-  // ---------------------------------------------------------
+  // =========================================================
+  // FETCH GENERATED TESTS
+  // =========================================================
 
   useEffect(() => {
     let isMounted = true;
 
     const loadGeneratedTests = async () => {
       if (!projectId) {
-        setPythonTests(demoPythonTests);
-        setJavaTests(demoJavaTests);
+        setPythonTests(
+          demoPythonTests
+        );
+
+        setJavascriptTests(
+          demoJavascriptTests
+        );
+
         return;
       }
 
@@ -205,75 +146,171 @@ class CustomerValidationTest {
       setTestError("");
 
       try {
-        const [testsResponse, coverageResponse] =
-          await Promise.all([
-            getGeneratedTests(projectId),
-            getTestCoverage(projectId),
-          ]);
+        const [
+          testsResponse,
+          coverageResponse,
+        ] = await Promise.all([
+          getGeneratedTests(
+            projectId
+          ),
+          getTestCoverage(
+            projectId
+          ),
+        ]);
 
         if (!isMounted) {
           return;
         }
+
+        // ---------------------------------------------------
+        // GET TESTS FROM BACKEND
+        // ---------------------------------------------------
 
         const backendTests =
           testsResponse?.tests ||
           testsResponse?.data?.tests ||
           [];
 
-        const normalizedTests = backendTests.map(
-          (test, index) => ({
-            id: test.id ?? index + 1,
-            name: test.name || `generated_test_${index + 1}`,
-            file: test.file || "generated_test",
-            function: test.function || "Unknown function",
-            status: test.status || "Warning",
-            coverage:
-              typeof test.coverage === "number"
-                ? test.coverage
-                : 0,
-            code: test.code || "",
-            language:
-              test.language ||
-              (test.file?.toLowerCase().endsWith(".java")
-                ? "Java"
-                : "Python"),
-          })
-        );
+        // ---------------------------------------------------
+        // NORMALIZE BACKEND TESTS
+        // ---------------------------------------------------
+
+        const normalizedTests =
+          backendTests.map(
+            (test, index) => {
+              let detectedLanguage =
+                test.language;
+
+              if (
+                !detectedLanguage
+              ) {
+                const file =
+                  (
+                    test.file ||
+                    ""
+                  ).toLowerCase();
+
+                if (
+                  file.endsWith(
+                    ".java"
+                  )
+                ) {
+                  detectedLanguage =
+                    "Java";
+                } else if (
+                  file.endsWith(
+                    ".js"
+                  )
+                ) {
+                  detectedLanguage =
+                    "JavaScript";
+                } else {
+                  detectedLanguage =
+                    "Python";
+                }
+              }
+
+              return {
+                id:
+                  test.id ??
+                  index + 1,
+
+                name:
+                  test.name ||
+                  `generated_test_${
+                    index + 1
+                  }`,
+
+                file:
+                  test.file ||
+                  "generated_test",
+
+                function:
+                  test.function ||
+                  "Unknown function",
+
+                status:
+                  test.status ||
+                  "Warning",
+
+                coverage:
+                  typeof test.coverage ===
+                  "number"
+                    ? test.coverage
+                    : 0,
+
+                code:
+                  test.code ||
+                  "",
+
+                language:
+                  detectedLanguage,
+              };
+            }
+          );
+
+        // ---------------------------------------------------
+        // FILTER PYTHON
+        // ---------------------------------------------------
 
         const backendPythonTests =
           normalizedTests.filter(
             (test) =>
-              test.language === "Python" ||
-              test.file?.toLowerCase().endsWith(".py")
+              test.language ===
+                "Python" ||
+              test.file
+                ?.toLowerCase()
+                .endsWith(".py")
           );
 
-        const backendJavaTests =
+        // ---------------------------------------------------
+        // FILTER JAVASCRIPT
+        // ---------------------------------------------------
+
+        const backendJavascriptTests =
           normalizedTests.filter(
             (test) =>
-              test.language === "Java" ||
-              test.file?.toLowerCase().endsWith(".java")
+              test.language ===
+                "JavaScript" ||
+              test.file
+                ?.toLowerCase()
+                .endsWith(".js")
           );
 
+        // ---------------------------------------------------
+        // SAVE TESTS
+        // ---------------------------------------------------
+
         setPythonTests(
-          backendPythonTests.length > 0
+          backendPythonTests.length >
+            0
             ? backendPythonTests
             : demoPythonTests
         );
 
-        setJavaTests(
-          backendJavaTests.length > 0
-            ? backendJavaTests
-            : demoJavaTests
+        setJavascriptTests(
+          backendJavascriptTests.length >
+            0
+            ? backendJavascriptTests
+            : demoJavascriptTests
         );
+
+        // ---------------------------------------------------
+        // COVERAGE
+        // ---------------------------------------------------
 
         if (
           coverageResponse &&
-          typeof coverageResponse.coverage === "number"
+          typeof coverageResponse.coverage ===
+            "number"
         ) {
-          setBackendCoverage(coverageResponse.coverage);
+          setBackendCoverage(
+            coverageResponse.coverage
+          );
         } else if (
           coverageResponse?.data &&
-          typeof coverageResponse.data.coverage === "number"
+          typeof coverageResponse.data.coverage ===
+            "number"
         ) {
           setBackendCoverage(
             coverageResponse.data.coverage
@@ -297,9 +334,16 @@ class CustomerValidationTest {
             "Unable to load generated tests from backend."
         );
 
-        setPythonTests(demoPythonTests);
-        setJavaTests(demoJavaTests);
+        setPythonTests(
+          demoPythonTests
+        );
+
+        setJavascriptTests(
+          demoJavascriptTests
+        );
+
         setBackendCoverage(null);
+
       } finally {
         if (isMounted) {
           setLoadingTests(false);
@@ -314,43 +358,63 @@ class CustomerValidationTest {
     };
   }, [projectId]);
 
-  // ---------------------------------------------------------
-  // SELECT CURRENT TEST SET
-  // ---------------------------------------------------------
+  // =========================================================
+  // CURRENT TEST SET
+  // =========================================================
 
   const tests =
     language === "Python"
       ? pythonTests
-      : javaTests;
+      : javascriptTests;
 
-  // Prevent invalid selected index
+  // =========================================================
+  // PREVENT INVALID SELECTED INDEX
+  // =========================================================
+
   useEffect(() => {
     if (tests.length === 0) {
       setSelectedTest(0);
       return;
     }
 
-    if (selectedTest >= tests.length) {
+    if (
+      selectedTest >=
+      tests.length
+    ) {
       setSelectedTest(0);
     }
-  }, [language, tests.length, selectedTest]);
+
+  }, [
+    language,
+    tests.length,
+    selectedTest,
+  ]);
+
+  // =========================================================
+  // CURRENT TEST
+  // =========================================================
 
   const currentTest =
     tests.length > 0
       ? tests[selectedTest]
       : {
           id: 0,
-          name: "No tests available",
-          file: "No test file",
-          function: "No function",
-          status: "Warning",
+          name:
+            "No tests available",
+          file:
+            "No test file",
+          function:
+            "No function",
+          status:
+            "Warning",
           coverage: 0,
-          code: "No generated tests are available yet.",
+          code:
+            "No generated tests are available yet.",
         };
 
-  // ---------------------------------------------------------
-  // COPY TEST
-  // ---------------------------------------------------------
+  // =========================================================
+  // COPY CODE
+  // =========================================================
 
   const copyCode = async () => {
     try {
@@ -363,6 +427,7 @@ class CustomerValidationTest {
       setTimeout(() => {
         setCopied(false);
       }, 2000);
+
     } catch (error) {
       console.error(
         "Unable to copy code:",
@@ -371,43 +436,67 @@ class CustomerValidationTest {
     }
   };
 
-  // ---------------------------------------------------------
+  // =========================================================
   // CHANGE LANGUAGE
-  // ---------------------------------------------------------
+  // =========================================================
 
-  const changeLanguage = (newLanguage) => {
-    setLanguage(newLanguage);
-    setSelectedTest(0);
-    setCopied(false);
-  };
+  const changeLanguage =
+    (newLanguage) => {
+      setLanguage(
+        newLanguage
+      );
 
-  // ---------------------------------------------------------
+      setSelectedTest(0);
+
+      setCopied(false);
+    };
+
+  // =========================================================
   // COVERAGE
-  // ---------------------------------------------------------
+  // =========================================================
 
   const calculatedCoverage =
     tests.length > 0
       ? Math.round(
           tests.reduce(
             (total, test) =>
-              total + Number(test.coverage || 0),
+              total +
+              Number(
+                test.coverage || 0
+              ),
             0
-          ) / tests.length
+          ) /
+            tests.length
         )
       : 0;
 
   const averageCoverage =
-    backendCoverage !== null
+    backendCoverage !==
+    null
       ? backendCoverage
       : calculatedCoverage;
 
-  const passedTests = tests.filter(
-    (test) => test.status === "Passed"
-  ).length;
+  // =========================================================
+  // PASSED / WARNING
+  // =========================================================
 
-  const warningTests = tests.filter(
-    (test) => test.status === "Warning"
-  ).length;
+  const passedTests =
+    tests.filter(
+      (test) =>
+        test.status ===
+        "Passed"
+    ).length;
+
+  const warningTests =
+    tests.filter(
+      (test) =>
+        test.status !==
+        "Passed"
+    ).length;
+
+  // =========================================================
+  // RENDER
+  // =========================================================
 
   return (
     <section
@@ -422,18 +511,23 @@ class CustomerValidationTest {
       <div className="tests-header">
 
         <div className="tests-badge">
-          AI GENERATED TESTS
+          GENERATED UNIT TESTS
         </div>
 
         <h2>
           Generated
-          <span> Unit Tests</span>
+          <span>
+            {" "}
+            Unit Tests
+          </span>
         </h2>
 
         <p>
-          CodeOracle analyzes your legacy code and
-          automatically generates unit tests to improve
-          reliability and test coverage.
+          CodeOracle generates
+          unit tests from the
+          functions identified
+          in your uploaded
+          codebase.
         </p>
 
       </div>
@@ -451,12 +545,15 @@ class CustomerValidationTest {
 
         <button
           className={
-            language === "Python"
+            language ===
+            "Python"
               ? "language-active"
               : ""
           }
           onClick={() =>
-            changeLanguage("Python")
+            changeLanguage(
+              "Python"
+            )
           }
         >
           Python
@@ -464,27 +561,31 @@ class CustomerValidationTest {
 
         <button
           className={
-            language === "Java"
+            language ===
+            "JavaScript"
               ? "language-active"
               : ""
           }
           onClick={() =>
-            changeLanguage("Java")
+            changeLanguage(
+              "JavaScript"
+            )
           }
         >
-          Java
+          JavaScript
         </button>
 
       </div>
 
 
       {/* =====================================================
-          TEST STATUS
+          STATUS
       ====================================================== */}
 
       {loadingTests && (
         <div className="backend-status">
-          Loading generated tests from CodeOracle backend...
+          Loading generated tests
+          from CodeOracle backend...
         </div>
       )}
 
@@ -500,8 +601,6 @@ class CustomerValidationTest {
       ====================================================== */}
 
       <div className="test-stats">
-
-        {/* Coverage */}
 
         <div className="test-stat-card">
 
@@ -520,15 +619,14 @@ class CustomerValidationTest {
             </strong>
 
             <small>
-              Target &gt; 60%
+              Actual execution
+              coverage
             </small>
 
           </div>
 
         </div>
 
-
-        {/* Tests */}
 
         <div className="test-stat-card">
 
@@ -547,15 +645,14 @@ class CustomerValidationTest {
             </strong>
 
             <small>
-              Automatically generated
+              Generated for
+              {language}
             </small>
 
           </div>
 
         </div>
 
-
-        {/* Passed */}
 
         <div className="test-stat-card">
 
@@ -582,8 +679,6 @@ class CustomerValidationTest {
         </div>
 
 
-        {/* Warning */}
-
         <div className="test-stat-card">
 
           <div className="test-stat-icon warning">
@@ -601,7 +696,7 @@ class CustomerValidationTest {
             </strong>
 
             <small>
-              Needs developer review
+              Not executed yet
             </small>
 
           </div>
@@ -612,14 +707,14 @@ class CustomerValidationTest {
 
 
       {/* =====================================================
-          MAIN TEST CONTAINER
+          TEST CONTAINER
       ====================================================== */}
 
       <div className="tests-container">
 
-        {/* =================================================
+        {/* ===================================================
             TEST LIST
-        ================================================== */}
+        ==================================================== */}
 
         <div className="test-list">
 
@@ -637,9 +732,8 @@ class CustomerValidationTest {
 
             </div>
 
-            <div className="ai-status">
-              <span></span>
-              AI READY
+            <div className="test-language-label">
+              {language}
             </div>
 
           </div>
@@ -647,73 +741,91 @@ class CustomerValidationTest {
 
           <div className="test-items">
 
-            {tests.map((test, index) => (
+            {tests.length ===
+              0 && (
+                <div className="empty-tests">
+                  No tests available
+                  for this language.
+                </div>
+              )}
 
-              <button
-                key={test.id}
-                className={
-                  selectedTest === index
-                    ? "test-item selected"
-                    : "test-item"
-                }
-                onClick={() =>
-                  setSelectedTest(index)
-                }
-              >
+            {tests.map(
+              (
+                test,
+                index
+              ) => (
 
-                <div className="test-item-top">
+                <button
+                  key={test.id}
+                  className={
+                    selectedTest ===
+                    index
+                      ? "test-item selected"
+                      : "test-item"
+                  }
+                  onClick={() =>
+                    setSelectedTest(
+                      index
+                    )
+                  }
+                >
 
-                  <div className="test-file-icon">
-                    {language === "Python"
-                      ? "PY"
-                      : "JA"}
+                  <div className="test-item-top">
+
+                    <div className="test-file-icon">
+                      {language ===
+                      "Python"
+                        ? "PY"
+                        : "JS"}
+                    </div>
+
+                    <div className="test-name">
+
+                      <strong>
+                        {test.name}
+                      </strong>
+
+                      <span>
+                        {test.file}
+                      </span>
+
+                    </div>
+
                   </div>
 
-                  <div className="test-name">
 
-                    <strong>
-                      {test.name}
-                    </strong>
+                  <div className="test-item-bottom">
 
                     <span>
-                      {test.file}
+                      {test.function}
+                    </span>
+
+                    <span
+                      className={
+                        test.status ===
+                        "Passed"
+                          ? "status passed-status"
+                          : "status warning-status"
+                      }
+                    >
+                      {test.status}
                     </span>
 
                   </div>
 
-                </div>
+                </button>
 
-
-                <div className="test-item-bottom">
-
-                  <span>
-                    {test.function}
-                  </span>
-
-                  <span
-                    className={
-                      test.status === "Passed"
-                        ? "status passed-status"
-                        : "status warning-status"
-                    }
-                  >
-                    {test.status}
-                  </span>
-
-                </div>
-
-              </button>
-
-            ))}
+              )
+            )}
 
           </div>
 
         </div>
 
 
-        {/* =================================================
-            CODE VIEWER
-        ================================================== */}
+        {/* ===================================================
+            CODE PANEL
+        ==================================================== */}
 
         <div className="test-code-panel">
 
@@ -722,9 +834,10 @@ class CustomerValidationTest {
             <div className="code-file-info">
 
               <div className="code-file-icon">
-                {language === "Python"
+                {language ===
+                "Python"
                   ? "PY"
-                  : "JA"}
+                  : "JS"}
               </div>
 
               <div>
@@ -734,7 +847,8 @@ class CustomerValidationTest {
                 </strong>
 
                 <span>
-                  Generated by CodeOracle AI
+                  Generated by
+                  CodeOracle
                 </span>
 
               </div>
@@ -745,7 +859,9 @@ class CustomerValidationTest {
             <button
               className="copy-button"
               onClick={copyCode}
-              disabled={!currentTest.code}
+              disabled={
+                !currentTest.code
+              }
             >
               {copied
                 ? "✓ Copied"
@@ -755,7 +871,7 @@ class CustomerValidationTest {
           </div>
 
 
-          {/* Code */}
+          {/* CODE */}
 
           <div className="code-viewer">
 
@@ -763,33 +879,49 @@ class CustomerValidationTest {
 
               {currentTest.code
                 .split("\n")
-                .map((_, index) => (
-                  <span key={index}>
-                    {index + 1}
-                  </span>
-                ))}
+                .map(
+                  (
+                    _,
+                    index
+                  ) => (
+                    <span
+                      key={
+                        index
+                      }
+                    >
+                      {index + 1}
+                    </span>
+                  )
+                )}
 
             </div>
 
             <pre>
               <code>
-                {currentTest.code}
+                {
+                  currentTest.code
+                }
               </code>
             </pre>
 
           </div>
 
 
-          {/* Code Footer */}
+          {/* CODE FOOTER */}
 
           <div className="code-panel-footer">
 
             <div className="coverage-result">
 
               <div className="coverage-circle">
+
                 <span>
-                  {currentTest.coverage}%
+                  {
+                    currentTest.coverage
+                  }
+                  %
                 </span>
+
               </div>
 
               <div>
@@ -799,9 +931,10 @@ class CustomerValidationTest {
                 </strong>
 
                 <span>
-                  This test covers approximately{" "}
-                  {currentTest.coverage}% of
-                  the target function.
+                  {currentTest.coverage ===
+                  0
+                    ? "Test has not been executed yet."
+                    : `This test covers approximately ${currentTest.coverage}% of the target function.`}
                 </span>
 
               </div>
@@ -825,28 +958,32 @@ class CustomerValidationTest {
 
 
       {/* =====================================================
-          AI TEST ANALYSIS
+          TEST ANALYSIS
       ====================================================== */}
 
       <div className="test-analysis">
 
         <div className="analysis-icon">
-          AI
+          CO
         </div>
 
         <div className="analysis-content">
 
           <strong>
-            AI Test Generation Analysis
+            Test Generation Analysis
           </strong>
 
           <p>
-            CodeOracle identified the important execution
-            paths in the legacy code and generated tests
-            for normal inputs, invalid inputs and edge
-            cases. The current benchmark achieves{" "}
-            <b>{averageCoverage}%</b> average line coverage,
-            exceeding the required 60% target.
+            CodeOracle generated
+            tests for the functions
+            identified in the
+            uploaded project. The
+            tests include normal
+            inputs and relevant
+            edge cases. Actual
+            coverage will be shown
+            after the generated
+            tests are executed.
           </p>
 
         </div>
@@ -855,7 +992,7 @@ class CustomerValidationTest {
 
 
       {/* =====================================================
-          SAFETY WARNING
+          WARNING
       ====================================================== */}
 
       <div className="test-warning">
@@ -867,14 +1004,18 @@ class CustomerValidationTest {
         <div>
 
           <strong>
-            Review generated tests before production use
+            Review generated
+            tests before production
+            use
           </strong>
 
           <p>
-            AI-generated tests are suggestions. Developers
-            should verify business rules, database behavior
-            and edge cases before merging them into a
-            production codebase.
+            Generated tests are
+            suggestions. Developers
+            should verify business
+            rules, edge cases and
+            expected behavior before
+            using them in production.
           </p>
 
         </div>
@@ -920,6 +1061,7 @@ class CustomerValidationTest {
           text-align: center;
         }
 
+
         .tests-badge {
           display: inline-block;
 
@@ -940,6 +1082,7 @@ class CustomerValidationTest {
           margin-bottom: 15px;
         }
 
+
         .tests-header h2 {
           margin: 0;
 
@@ -950,9 +1093,11 @@ class CustomerValidationTest {
           letter-spacing: -1px;
         }
 
+
         .tests-header h2 span {
           color: #2563eb;
         }
+
 
         .tests-header p {
           margin-top: 15px;
@@ -981,6 +1126,7 @@ class CustomerValidationTest {
           gap: 7px;
         }
 
+
         .language-selector > span {
           margin-right: 4px;
 
@@ -990,6 +1136,7 @@ class CustomerValidationTest {
 
           font-weight: 700;
         }
+
 
         .language-selector button {
           padding: 7px 13px;
@@ -1007,13 +1154,16 @@ class CustomerValidationTest {
           cursor: pointer;
         }
 
+
         .language-selector button:hover {
           border-color: #93c5fd;
 
           color: #2563eb;
         }
 
-        .language-selector .language-active {
+
+        .language-selector
+        .language-active {
           border-color: #2563eb;
 
           background: #eff6ff;
@@ -1025,7 +1175,7 @@ class CustomerValidationTest {
 
 
         /* =========================================
-           BACKEND STATUS
+           STATUS
         ========================================= */
 
         .backend-status {
@@ -1047,6 +1197,7 @@ class CustomerValidationTest {
 
           text-align: center;
         }
+
 
         .backend-error {
           max-width: 1100px;
@@ -1086,6 +1237,7 @@ class CustomerValidationTest {
           gap: 12px;
         }
 
+
         .test-stat-card {
           display: flex;
 
@@ -1101,6 +1253,7 @@ class CustomerValidationTest {
 
           border-radius: 10px;
         }
+
 
         .test-stat-icon {
           width: 38px;
@@ -1120,11 +1273,13 @@ class CustomerValidationTest {
           font-weight: 700;
         }
 
+
         .test-stat-icon.coverage {
           background: #eff6ff;
 
           color: #2563eb;
         }
+
 
         .test-stat-icon.tests {
           background: #f5f3ff;
@@ -1132,17 +1287,20 @@ class CustomerValidationTest {
           color: #7c3aed;
         }
 
+
         .test-stat-icon.passed {
           background: #f0fdf4;
 
           color: #16a34a;
         }
 
+
         .test-stat-icon.warning {
           background: #fff7ed;
 
           color: #ea580c;
         }
+
 
         .test-stat-content span {
           display: block;
@@ -1156,6 +1314,7 @@ class CustomerValidationTest {
           margin-bottom: 2px;
         }
 
+
         .test-stat-content strong {
           display: block;
 
@@ -1163,6 +1322,7 @@ class CustomerValidationTest {
 
           font-size: 16px;
         }
+
 
         .test-stat-content small {
           display: block;
@@ -1176,7 +1336,7 @@ class CustomerValidationTest {
 
 
         /* =========================================
-           MAIN CONTAINER
+           TEST CONTAINER
         ========================================= */
 
         .tests-container {
@@ -1188,7 +1348,8 @@ class CustomerValidationTest {
 
           display: grid;
 
-          grid-template-columns: 320px 1fr;
+          grid-template-columns:
+            320px 1fr;
 
           background: #ffffff;
 
@@ -1205,30 +1366,36 @@ class CustomerValidationTest {
         ========================================= */
 
         .test-list {
-          border-right: 1px solid #e5e7eb;
+          border-right:
+            1px solid #e5e7eb;
 
           background: #ffffff;
         }
+
 
         .test-list-header {
           height: 72px;
 
           padding: 14px 16px;
 
-          border-bottom: 1px solid #e5e7eb;
+          border-bottom:
+            1px solid #e5e7eb;
 
           display: flex;
 
           align-items: center;
 
-          justify-content: space-between;
+          justify-content:
+            space-between;
         }
+
 
         .test-list-header h3 {
           margin: 0;
 
           font-size: 13px;
         }
+
 
         .test-list-header p {
           margin: 3px 0 0;
@@ -1238,27 +1405,19 @@ class CustomerValidationTest {
           font-size: 9px;
         }
 
-        .ai-status {
-          display: flex;
 
-          align-items: center;
-
-          gap: 5px;
-
-          color: #16a34a;
+        .test-language-label {
+          color: #2563eb;
 
           font-size: 8px;
 
           font-weight: 700;
-        }
 
-        .ai-status span {
-          width: 6px;
-          height: 6px;
+          padding: 4px 7px;
 
-          border-radius: 50%;
+          border-radius: 4px;
 
-          background: #22c55e;
+          background: #eff6ff;
         }
 
 
@@ -1270,6 +1429,7 @@ class CustomerValidationTest {
           padding: 7px;
         }
 
+
         .test-item {
           width: 100%;
 
@@ -1277,7 +1437,8 @@ class CustomerValidationTest {
 
           margin-bottom: 4px;
 
-          border: 1px solid transparent;
+          border:
+            1px solid transparent;
 
           border-radius: 7px;
 
@@ -1288,15 +1449,18 @@ class CustomerValidationTest {
           cursor: pointer;
         }
 
+
         .test-item:hover {
           background: #f8fafc;
         }
+
 
         .test-item.selected {
           background: #eff6ff;
 
           border-color: #bfdbfe;
         }
+
 
         .test-item-top {
           display: flex;
@@ -1305,6 +1469,7 @@ class CustomerValidationTest {
 
           gap: 9px;
         }
+
 
         .test-file-icon {
           width: 30px;
@@ -1328,9 +1493,11 @@ class CustomerValidationTest {
           font-weight: 700;
         }
 
+
         .test-name {
           min-width: 0;
         }
+
 
         .test-name strong {
           display: block;
@@ -1346,6 +1513,7 @@ class CustomerValidationTest {
           text-overflow: ellipsis;
         }
 
+
         .test-name span {
           display: block;
 
@@ -1358,6 +1526,7 @@ class CustomerValidationTest {
           font-family: monospace;
         }
 
+
         .test-item-bottom {
           margin-top: 9px;
 
@@ -1367,12 +1536,15 @@ class CustomerValidationTest {
 
           align-items: center;
 
-          justify-content: space-between;
+          justify-content:
+            space-between;
 
           gap: 5px;
         }
 
-        .test-item-bottom > span:first-child {
+
+        .test-item-bottom
+        > span:first-child {
           color: #9ca3af;
 
           font-size: 8px;
@@ -1383,6 +1555,7 @@ class CustomerValidationTest {
 
           text-overflow: ellipsis;
         }
+
 
         .status {
           padding: 3px 6px;
@@ -1396,16 +1569,31 @@ class CustomerValidationTest {
           flex-shrink: 0;
         }
 
+
         .passed-status {
           background: #f0fdf4;
 
           color: #16a34a;
         }
 
+
         .warning-status {
           background: #fff7ed;
 
           color: #ea580c;
+        }
+
+
+        .empty-tests {
+          padding: 30px 15px;
+
+          text-align: center;
+
+          color: #9ca3af;
+
+          font-size: 9px;
+
+          line-height: 1.6;
         }
 
 
@@ -1423,6 +1611,7 @@ class CustomerValidationTest {
           background: #0f172a;
         }
 
+
         .code-panel-header {
           min-height: 72px;
 
@@ -1432,14 +1621,17 @@ class CustomerValidationTest {
 
           align-items: center;
 
-          justify-content: space-between;
+          justify-content:
+            space-between;
 
           gap: 15px;
 
           background: #111827;
 
-          border-bottom: 1px solid #1f2937;
+          border-bottom:
+            1px solid #1f2937;
         }
+
 
         .code-file-info {
           display: flex;
@@ -1450,6 +1642,7 @@ class CustomerValidationTest {
 
           min-width: 0;
         }
+
 
         .code-file-icon {
           width: 31px;
@@ -1473,6 +1666,7 @@ class CustomerValidationTest {
           font-weight: 700;
         }
 
+
         .code-file-info strong {
           display: block;
 
@@ -1482,6 +1676,7 @@ class CustomerValidationTest {
 
           font-family: monospace;
         }
+
 
         .code-file-info span {
           display: block;
@@ -1493,10 +1688,12 @@ class CustomerValidationTest {
           font-size: 8px;
         }
 
+
         .copy-button {
           padding: 7px 11px;
 
-          border: 1px solid #334155;
+          border:
+            1px solid #334155;
 
           border-radius: 5px;
 
@@ -1511,11 +1708,13 @@ class CustomerValidationTest {
           white-space: nowrap;
         }
 
+
         .copy-button:hover {
           background: #334155;
 
           color: #ffffff;
         }
+
 
         .copy-button:disabled {
           opacity: 0.5;
@@ -1540,6 +1739,7 @@ class CustomerValidationTest {
           background: #0f172a;
         }
 
+
         .line-numbers {
           width: 45px;
 
@@ -1549,7 +1749,8 @@ class CustomerValidationTest {
 
           text-align: right;
 
-          border-right: 1px solid #1e293b;
+          border-right:
+            1px solid #1e293b;
 
           color: #475569;
 
@@ -1562,9 +1763,11 @@ class CustomerValidationTest {
           user-select: none;
         }
 
+
         .line-numbers span {
           display: block;
         }
+
 
         .code-viewer pre {
           margin: 0;
@@ -1584,6 +1787,7 @@ class CustomerValidationTest {
           line-height: 1.7;
         }
 
+
         .code-viewer code {
           font-family: inherit;
         }
@@ -1602,14 +1806,17 @@ class CustomerValidationTest {
 
           align-items: center;
 
-          justify-content: space-between;
+          justify-content:
+            space-between;
 
           gap: 15px;
 
-          border-top: 1px solid #1f2937;
+          border-top:
+            1px solid #1f2937;
 
           background: #111827;
         }
+
 
         .coverage-result {
           display: flex;
@@ -1618,6 +1825,7 @@ class CustomerValidationTest {
 
           gap: 9px;
         }
+
 
         .coverage-circle {
           width: 38px;
@@ -1628,16 +1836,18 @@ class CustomerValidationTest {
           align-items: center;
           justify-content: center;
 
-          border: 2px solid #22c55e;
+          border:
+            2px solid #64748b;
 
           border-radius: 50%;
 
-          color: #86efac;
+          color: #cbd5e1;
 
           font-size: 8px;
 
           font-weight: 700;
         }
+
 
         .coverage-result strong {
           display: block;
@@ -1646,6 +1856,7 @@ class CustomerValidationTest {
 
           font-size: 9px;
         }
+
 
         .coverage-result span {
           display: block;
@@ -1659,6 +1870,7 @@ class CustomerValidationTest {
           font-size: 8px;
         }
 
+
         .test-result {
           display: flex;
 
@@ -1666,12 +1878,13 @@ class CustomerValidationTest {
 
           gap: 6px;
 
-          color: #86efac;
+          color: #f59e0b;
 
           font-size: 9px;
 
           font-weight: 700;
         }
+
 
         .result-dot {
           width: 6px;
@@ -1679,12 +1892,12 @@ class CustomerValidationTest {
 
           border-radius: 50%;
 
-          background: #22c55e;
+          background: #f59e0b;
         }
 
 
         /* =========================================
-           AI ANALYSIS
+           ANALYSIS
         ========================================= */
 
         .test-analysis {
@@ -1696,16 +1909,19 @@ class CustomerValidationTest {
 
           display: flex;
 
-          align-items: flex-start;
+          align-items:
+            flex-start;
 
           gap: 12px;
 
           background: #ffffff;
 
-          border: 1px solid #e5e7eb;
+          border:
+            1px solid #e5e7eb;
 
           border-radius: 10px;
         }
+
 
         .analysis-icon {
           width: 34px;
@@ -1729,6 +1945,7 @@ class CustomerValidationTest {
           font-weight: 700;
         }
 
+
         .analysis-content strong {
           display: block;
 
@@ -1738,6 +1955,7 @@ class CustomerValidationTest {
 
           margin-bottom: 5px;
         }
+
 
         .analysis-content p {
           margin: 0;
@@ -1763,16 +1981,19 @@ class CustomerValidationTest {
 
           display: flex;
 
-          align-items: flex-start;
+          align-items:
+            flex-start;
 
           gap: 10px;
 
-          border: 1px solid #fed7aa;
+          border:
+            1px solid #fed7aa;
 
           border-radius: 9px;
 
           background: #fffaf5;
         }
+
 
         .warning-icon {
           width: 25px;
@@ -1796,6 +2017,7 @@ class CustomerValidationTest {
           font-weight: 700;
         }
 
+
         .test-warning strong {
           display: block;
 
@@ -1805,6 +2027,7 @@ class CustomerValidationTest {
 
           margin-bottom: 3px;
         }
+
 
         .test-warning p {
           margin: 0;
@@ -1830,8 +2053,10 @@ class CustomerValidationTest {
               repeat(2, 1fr);
           }
 
+
           .tests-container {
-            grid-template-columns: 260px 1fr;
+            grid-template-columns:
+              260px 1fr;
           }
 
         }
@@ -1844,32 +2069,42 @@ class CustomerValidationTest {
         @media (max-width: 650px) {
 
           .generated-tests-section {
-            padding: 60px 15px;
+            padding:
+              60px 15px;
           }
+
 
           .tests-header h2 {
             font-size: 30px;
           }
 
+
           .tests-header p {
             font-size: 14px;
           }
 
+
           .test-stats {
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns:
+              1fr 1fr;
           }
 
+
           .tests-container {
-            grid-template-columns: 1fr;
+            grid-template-columns:
+              1fr;
 
             min-height: auto;
           }
 
+
           .test-list {
             border-right: none;
 
-            border-bottom: 1px solid #e5e7eb;
+            border-bottom:
+              1px solid #e5e7eb;
           }
+
 
           .test-items {
             display: grid;
@@ -1880,22 +2115,28 @@ class CustomerValidationTest {
             gap: 4px;
           }
 
+
           .test-item {
             margin: 0;
           }
+
 
           .test-code-panel {
             min-height: 500px;
           }
 
+
           .code-panel-header {
             padding: 12px;
           }
 
-          .code-panel-footer {
-            align-items: flex-start;
 
-            flex-direction: column;
+          .code-panel-footer {
+            align-items:
+              flex-start;
+
+            flex-direction:
+              column;
           }
 
         }
@@ -1904,16 +2145,20 @@ class CustomerValidationTest {
         @media (max-width: 450px) {
 
           .test-items {
-            grid-template-columns: 1fr;
+            grid-template-columns:
+              1fr;
           }
+
 
           .language-selector {
             flex-wrap: wrap;
           }
 
+
           .test-stat-card {
             padding: 11px;
           }
+
 
           .test-stat-content strong {
             font-size: 14px;
