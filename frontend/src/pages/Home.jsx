@@ -1,250 +1,1555 @@
-import React, { useState } from "react";
+import React from "react";
 
-function Home() {
-  const [activeTab, setActiveTab] = useState("overview");
+function Home({ onNavigate }) {
 
-  const scrollToSection = (id) => {
-    const element = document.getElementById(id);
+  // ============================================================
+  // NAVIGATION HANDLERS
+  // ============================================================
 
-    if (element) {
-      element.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+  const goToUpload = () => {
+    if (typeof onNavigate === "function") {
+      onNavigate("upload");
+      return;
     }
+
+    window.location.hash = "#upload";
   };
 
-  const handleGetStarted = () => {
-    scrollToSection("upload");
+
+  const goToDashboard = () => {
+    if (typeof onNavigate === "function") {
+      onNavigate("dashboard");
+      return;
+    }
+
+    window.location.hash = "#dashboard";
   };
+
+
+  const goToAbout = () => {
+    if (typeof onNavigate === "function") {
+      onNavigate("about");
+      return;
+    }
+
+    window.location.hash = "#about";
+  };
+
+
+  // ============================================================
+  // COMMON BUTTON STYLE
+  // ============================================================
+
+  const primaryButton = {
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "8px",
+    padding: "14px 24px",
+    border: "none",
+    borderRadius: "9px",
+    background: "#2563eb",
+    color: "#ffffff",
+    fontSize: "14px",
+    fontWeight: "700",
+    cursor: "pointer",
+    transition: "all 0.25s ease",
+    boxShadow: "0 8px 20px rgba(37, 99, 235, 0.18)",
+  };
+
+
+  const secondaryButton = {
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "8px",
+    padding: "14px 24px",
+    border: "1px solid #dbe3ed",
+    borderRadius: "9px",
+    background: "#ffffff",
+    color: "#374151",
+    fontSize: "14px",
+    fontWeight: "700",
+    cursor: "pointer",
+    transition: "all 0.25s ease",
+  };
+
 
   return (
-    <div className="home-page">
 
-      {/* =====================================================
+    <div
+      style={{
+        width: "100%",
+        minHeight: "100vh",
+        background: "#f8fafc",
+        color: "#111827",
+        overflow: "hidden",
+      }}
+    >
+
+      {/* ========================================================
           HERO SECTION
-      ====================================================== */}
+      ========================================================= */}
 
-      <section className="hero-section">
+      <section
+        style={{
+          position: "relative",
+          width: "100%",
+          minHeight: "720px",
+          display: "flex",
+          alignItems: "center",
+          background:
+            "linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)",
+          borderBottom: "1px solid #e5e7eb",
+        }}
+      >
 
-        <div className="hero-grid"></div>
+        {/* Background decoration */}
 
-        <div className="hero-content">
-
-          <div className="hero-badge">
-            <span className="badge-dot"></span>
-            AI-POWERED LEGACY CODE MODERNIZATION
-          </div>
-
-          <h1>
-            Understand.
-            <br />
-
-            <span>Modernize.</span>
-
-            <br />
-
-            Ship with confidence.
-          </h1>
-
-          <p className="hero-description">
-            CodeOracle transforms complex legacy codebases into
-            understandable, testable and modern code using AI.
-            Upload your project or connect a GitHub repository
-            and let CodeOracle analyze it automatically.
-          </p>
+        <div
+          style={{
+            position: "absolute",
+            top: "-180px",
+            right: "-160px",
+            width: "500px",
+            height: "500px",
+            borderRadius: "50%",
+            background:
+              "radial-gradient(circle, rgba(37,99,235,0.12), rgba(37,99,235,0) 70%)",
+            pointerEvents: "none",
+          }}
+        />
 
 
-          {/* HERO BUTTONS */}
+        <div
+          style={{
+            position: "absolute",
+            bottom: "-180px",
+            left: "-160px",
+            width: "500px",
+            height: "500px",
+            borderRadius: "50%",
+            background:
+              "radial-gradient(circle, rgba(59,130,246,0.08), rgba(59,130,246,0) 70%)",
+            pointerEvents: "none",
+          }}
+        />
 
-          <div className="hero-buttons">
 
-            <button
-              className="primary-button"
-              onClick={handleGetStarted}
+        <div
+          style={{
+            position: "relative",
+            zIndex: 2,
+            width: "100%",
+            maxWidth: "1200px",
+            margin: "0 auto",
+            padding: "90px 25px",
+          }}
+        >
+
+          {/* Hero grid */}
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns:
+                "minmax(0, 1.1fr) minmax(360px, 0.9fr)",
+              gap: "65px",
+              alignItems: "center",
+            }}
+          >
+
+            {/* LEFT SIDE */}
+
+            <div>
+
+              {/* Badge */}
+
+              <div
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  padding: "7px 13px",
+                  background: "#eff6ff",
+                  border: "1px solid #dbeafe",
+                  borderRadius: "30px",
+                  color: "#2563eb",
+                  fontSize: "12px",
+                  fontWeight: "700",
+                  marginBottom: "24px",
+                }}
+              >
+
+                <span
+                  style={{
+                    width: "7px",
+                    height: "7px",
+                    background: "#2563eb",
+                    borderRadius: "50%",
+                    display: "inline-block",
+                  }}
+                />
+
+                AI-POWERED DEVELOPER TOOL
+
+              </div>
+
+
+              {/* Main heading */}
+
+              <h1
+                style={{
+                  margin: "0 0 25px",
+                  fontSize:
+                    "clamp(42px, 6vw, 72px)",
+                  lineHeight: "1.04",
+                  letterSpacing: "-3px",
+                  fontWeight: "800",
+                  color: "#111827",
+                }}
+              >
+
+                Understand.
+
+                <br />
+
+                <span
+                  style={{
+                    color: "#2563eb",
+                  }}
+                >
+                  Modernize.
+                </span>
+
+                <br />
+
+                Legacy Code.
+
+              </h1>
+
+
+              {/* Description */}
+
+              <p
+                style={{
+                  maxWidth: "650px",
+                  margin: "0 0 32px",
+                  color: "#64748b",
+                  fontSize: "17px",
+                  lineHeight: "1.75",
+                }}
+              >
+                CodeOracle transforms complex legacy codebases into
+                understandable documentation, dependency maps,
+                automated tests and safer modernized code.
+              </p>
+
+
+              {/* CTA buttons */}
+
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: "12px",
+                  marginBottom: "32px",
+                }}
+              >
+
+                <button
+                  onClick={goToUpload}
+                  style={primaryButton}
+                  onMouseEnter={(event) => {
+                    event.currentTarget.style.background =
+                      "#1d4ed8";
+                    event.currentTarget.style.transform =
+                      "translateY(-2px)";
+                  }}
+                  onMouseLeave={(event) => {
+                    event.currentTarget.style.background =
+                      "#2563eb";
+                    event.currentTarget.style.transform =
+                      "translateY(0)";
+                  }}
+                >
+                  <span>↑</span>
+                  Analyze Your Code
+                </button>
+
+
+                <button
+                  onClick={goToDashboard}
+                  style={secondaryButton}
+                  onMouseEnter={(event) => {
+                    event.currentTarget.style.borderColor =
+                      "#93c5fd";
+                    event.currentTarget.style.color =
+                      "#2563eb";
+                  }}
+                  onMouseLeave={(event) => {
+                    event.currentTarget.style.borderColor =
+                      "#dbe3ed";
+                    event.currentTarget.style.color =
+                      "#374151";
+                  }}
+                >
+                  View Demo
+                  <span>→</span>
+                </button>
+
+              </div>
+
+
+              {/* Supported languages */}
+
+              <div>
+
+                <p
+                  style={{
+                    margin: "0 0 10px",
+                    color: "#94a3b8",
+                    fontSize: "11px",
+                    fontWeight: "700",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.8px",
+                  }}
+                >
+                  Supports
+                </p>
+
+
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: "8px",
+                  }}
+                >
+
+                  {[
+                    "Python",
+                    "JavaScript",
+                    "C++",
+                  ].map((language) => (
+
+                    <span
+                      key={language}
+                      style={{
+                        padding: "6px 11px",
+                        borderRadius: "6px",
+                        background: "#ffffff",
+                        border:
+                          "1px solid #e5e7eb",
+                        color: "#475569",
+                        fontSize: "11px",
+                        fontWeight: "600",
+                      }}
+                    >
+                      {language}
+                    </span>
+
+                  ))}
+
+                </div>
+
+              </div>
+
+            </div>
+
+
+            {/* RIGHT SIDE - CODEORACLE VISUAL */}
+
+            <div
+              style={{
+                position: "relative",
+              }}
             >
-              Analyze Your Code
-              <span>→</span>
-            </button>
 
-            <button
-              className="secondary-button"
-              onClick={() =>
-                scrollToSection("how-it-works")
-              }
-            >
-              See How It Works
-            </button>
+              {/* Main analysis card */}
 
-          </div>
+              <div
+                style={{
+                  background: "#0f172a",
+                  borderRadius: "14px",
+                  border: "1px solid #1e293b",
+                  boxShadow:
+                    "0 25px 60px rgba(15,23,42,0.18)",
+                  overflow: "hidden",
+                }}
+              >
+
+                {/* Editor header */}
+
+                <div
+                  style={{
+                    height: "45px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    padding: "0 15px",
+                    borderBottom:
+                      "1px solid #1e293b",
+                    background: "#111827",
+                  }}
+                >
+
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "6px",
+                    }}
+                  >
+
+                    <span
+                      style={{
+                        width: "8px",
+                        height: "8px",
+                        borderRadius: "50%",
+                        background: "#ef4444",
+                      }}
+                    />
+
+                    <span
+                      style={{
+                        width: "8px",
+                        height: "8px",
+                        borderRadius: "50%",
+                        background: "#f59e0b",
+                      }}
+                    />
+
+                    <span
+                      style={{
+                        width: "8px",
+                        height: "8px",
+                        borderRadius: "50%",
+                        background: "#22c55e",
+                      }}
+                    />
+
+                  </div>
 
 
-          {/* SUPPORTED LANGUAGES */}
+                  <span
+                    style={{
+                      color: "#94a3b8",
+                      fontSize: "10px",
+                      fontFamily:
+                        "JetBrains Mono, monospace",
+                    }}
+                  >
+                    legacy_project.py
+                  </span>
 
-          <div className="supported-languages">
 
-            <span>SUPPORTED:</span>
+                  <span
+                    style={{
+                      color: "#60a5fa",
+                      fontSize: "10px",
+                    }}
+                  >
+                    Python
+                  </span>
 
-            <div className="language-pill">
-              Python
-            </div>
+                </div>
 
-            <div className="language-pill">
-              Java
-            </div>
 
-            <div className="language-pill">
-              JavaScript
-            </div>
+                {/* Code */}
 
-            <div className="language-pill">
-              C++
+                <div
+                  style={{
+                    padding: "22px",
+                    fontFamily:
+                      "JetBrains Mono, monospace",
+                    fontSize: "11px",
+                    lineHeight: "1.9",
+                    color: "#cbd5e1",
+                    minHeight: "245px",
+                  }}
+                >
+
+                  <div>
+                    <span
+                      style={{
+                        color: "#64748b",
+                        marginRight: "15px",
+                      }}
+                    >
+                      01
+                    </span>
+
+                    <span
+                      style={{
+                        color: "#c084fc",
+                      }}
+                    >
+                      def
+                    </span>{" "}
+
+                    <span
+                      style={{
+                        color: "#60a5fa",
+                      }}
+                    >
+                      process_data
+                    </span>
+                    (data):
+
+                  </div>
+
+
+                  <div>
+                    <span
+                      style={{
+                        color: "#64748b",
+                        marginRight: "15px",
+                      }}
+                    >
+                      02
+                    </span>
+
+                    &nbsp;&nbsp;&nbsp;&nbsp;
+
+                    <span
+                      style={{
+                        color: "#c084fc",
+                      }}
+                    >
+                      for
+                    </span>{" "}
+
+                    item{" "}
+
+                    <span
+                      style={{
+                        color: "#c084fc",
+                      }}
+                    >
+                      in
+                    </span>{" "}
+
+                    data:
+
+                  </div>
+
+
+                  <div>
+                    <span
+                      style={{
+                        color: "#64748b",
+                        marginRight: "15px",
+                      }}
+                    >
+                      03
+                    </span>
+
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+
+                    result.append(item)
+
+                  </div>
+
+
+                  <div>
+                    <span
+                      style={{
+                        color: "#64748b",
+                        marginRight: "15px",
+                      }}
+                    >
+                      04
+                    </span>
+
+                    &nbsp;&nbsp;&nbsp;&nbsp;
+
+                    <span
+                      style={{
+                        color: "#c084fc",
+                      }}
+                    >
+                      return
+                    </span>{" "}
+
+                    result
+
+                  </div>
+
+
+                  <div
+                    style={{
+                      marginTop: "15px",
+                      padding: "10px",
+                      background: "#1e293b",
+                      borderRadius: "6px",
+                      color: "#94a3b8",
+                    }}
+                  >
+                    ✦ AI is analyzing this function...
+                  </div>
+
+                </div>
+
+
+                {/* AI results */}
+
+                <div
+                  style={{
+                    padding: "15px",
+                    borderTop:
+                      "1px solid #1e293b",
+                    display: "grid",
+                    gridTemplateColumns:
+                      "repeat(3, 1fr)",
+                    gap: "8px",
+                    background: "#111827",
+                  }}
+                >
+
+                  <div
+                    style={{
+                      padding: "10px",
+                      borderRadius: "6px",
+                      background: "#172033",
+                    }}
+                  >
+
+                    <div
+                      style={{
+                        color: "#60a5fa",
+                        fontSize: "15px",
+                        fontWeight: "700",
+                      }}
+                    >
+                      187
+                    </div>
+
+                    <div
+                      style={{
+                        color: "#64748b",
+                        fontSize: "9px",
+                        marginTop: "3px",
+                      }}
+                    >
+                      Functions
+                    </div>
+
+                  </div>
+
+
+                  <div
+                    style={{
+                      padding: "10px",
+                      borderRadius: "6px",
+                      background: "#172033",
+                    }}
+                  >
+
+                    <div
+                      style={{
+                        color: "#4ade80",
+                        fontSize: "15px",
+                        fontWeight: "700",
+                      }}
+                    >
+                      74%
+                    </div>
+
+                    <div
+                      style={{
+                        color: "#64748b",
+                        fontSize: "9px",
+                        marginTop: "3px",
+                      }}
+                    >
+                      Coverage
+                    </div>
+
+                  </div>
+
+
+                  <div
+                    style={{
+                      padding: "10px",
+                      borderRadius: "6px",
+                      background: "#172033",
+                    }}
+                  >
+
+                    <div
+                      style={{
+                        color: "#fbbf24",
+                        fontSize: "15px",
+                        fontWeight: "700",
+                      }}
+                    >
+                      82
+                    </div>
+
+                    <div
+                      style={{
+                        color: "#64748b",
+                        fontSize: "9px",
+                        marginTop: "3px",
+                      }}
+                    >
+                      Health
+                    </div>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+
+              {/* Floating status card */}
+
+              <div
+                style={{
+                  position: "absolute",
+                  right: "-25px",
+                  bottom: "-30px",
+                  width: "190px",
+                  padding: "15px",
+                  background: "#ffffff",
+                  border:
+                    "1px solid #e5e7eb",
+                  borderRadius: "10px",
+                  boxShadow:
+                    "0 15px 35px rgba(15,23,42,0.12)",
+                }}
+              >
+
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    marginBottom: "8px",
+                  }}
+                >
+
+                  <span
+                    style={{
+                      width: "8px",
+                      height: "8px",
+                      background: "#22c55e",
+                      borderRadius: "50%",
+                    }}
+                  />
+
+                  <span
+                    style={{
+                      color: "#374151",
+                      fontSize: "11px",
+                      fontWeight: "700",
+                    }}
+                  >
+                    Analysis Complete
+                  </span>
+
+                </div>
+
+
+                <div
+                  style={{
+                    color: "#64748b",
+                    fontSize: "10px",
+                    lineHeight: "1.5",
+                  }}
+                >
+                  Dependency graph and tests
+                  generated successfully.
+                </div>
+
+              </div>
+
             </div>
 
           </div>
 
         </div>
 
+      </section>
 
-        {/* ===================================================
-            HERO CODE PREVIEW
-        ==================================================== */}
 
-        <div className="hero-code-wrapper">
+      {/* ========================================================
+          STATISTICS
+      ========================================================= */}
 
-          <div className="code-card">
+      <section
+        style={{
+          width: "100%",
+          background: "#ffffff",
+          borderBottom:
+            "1px solid #e5e7eb",
+        }}
+      >
 
-            <div className="code-card-header">
+        <div
+          style={{
+            maxWidth: "1000px",
+            margin: "0 auto",
+            padding: "30px 25px",
+            display: "grid",
+            gridTemplateColumns:
+              "repeat(4, 1fr)",
+            gap: "20px",
+          }}
+        >
 
-              <div className="window-controls">
+          {[
+            ["10K+", "Lines Supported"],
+            ["4", "AI Capabilities"],
+            ["60%+", "Target Coverage"],
+            ["3", "Languages"],
+          ].map(([number, label]) => (
 
-                <span></span>
-                <span></span>
-                <span></span>
+            <div
+              key={label}
+              style={{
+                textAlign: "center",
+                padding: "10px",
+              }}
+            >
 
+              <div
+                style={{
+                  color: "#2563eb",
+                  fontSize: "25px",
+                  fontWeight: "800",
+                  marginBottom: "3px",
+                }}
+              >
+                {number}
               </div>
 
-              <span className="code-file-name">
-                legacy_code.py
-              </span>
-
-              <span className="ai-label">
-                ✦ AI
-              </span>
+              <div
+                style={{
+                  color: "#64748b",
+                  fontSize: "11px",
+                  fontWeight: "600",
+                }}
+              >
+                {label}
+              </div>
 
             </div>
 
+          ))}
 
-            <div className="code-card-body">
+        </div>
 
-              <div className="mini-line-numbers">
+      </section>
+
+
+      {/* ========================================================
+          FEATURES SECTION
+      ========================================================= */}
+
+      <section
+        style={{
+          maxWidth: "1100px",
+          margin: "0 auto",
+          padding: "90px 25px",
+        }}
+      >
+
+        <div
+          style={{
+            textAlign: "center",
+            marginBottom: "45px",
+          }}
+        >
+
+          <div
+            style={{
+              color: "#2563eb",
+              fontSize: "11px",
+              fontWeight: "800",
+              letterSpacing: "1px",
+              textTransform: "uppercase",
+              marginBottom: "10px",
+            }}
+          >
+            Core Capabilities
+          </div>
+
+
+          <h2
+            style={{
+              fontSize: "34px",
+              letterSpacing: "-1px",
+              marginBottom: "12px",
+            }}
+          >
+            Everything You Need to
+            <br />
+            Understand Legacy Software
+          </h2>
+
+
+          <p
+            style={{
+              maxWidth: "650px",
+              margin: "0 auto",
+              fontSize: "14px",
+              color: "#64748b",
+              lineHeight: "1.7",
+            }}
+          >
+            CodeOracle brings explanation, dependency analysis,
+            testing and modernization into a single workflow.
+          </p>
+
+        </div>
+
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns:
+              "repeat(2, 1fr)",
+            gap: "16px",
+          }}
+        >
+
+          {/* Feature 1 */}
+
+          <div
+            style={{
+              background: "#ffffff",
+              border:
+                "1px solid #e5e7eb",
+              borderRadius: "12px",
+              padding: "28px",
+              transition:
+                "transform 0.25s ease, box-shadow 0.25s ease",
+            }}
+            onMouseEnter={(event) => {
+              event.currentTarget.style.transform =
+                "translateY(-4px)";
+              event.currentTarget.style.boxShadow =
+                "0 15px 30px rgba(15,23,42,0.07)";
+            }}
+            onMouseLeave={(event) => {
+              event.currentTarget.style.transform =
+                "translateY(0)";
+              event.currentTarget.style.boxShadow =
+                "none";
+            }}
+          >
+
+            <div
+              style={{
+                width: "45px",
+                height: "45px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                borderRadius: "9px",
+                background: "#eff6ff",
+                color: "#2563eb",
+                fontSize: "21px",
+                marginBottom: "18px",
+              }}
+            >
+              ✦
+            </div>
+
+
+            <h3
+              style={{
+                fontSize: "17px",
+                marginBottom: "8px",
+              }}
+            >
+              Natural Language Explanation
+            </h3>
+
+
+            <p
+              style={{
+                fontSize: "13px",
+                lineHeight: "1.7",
+              }}
+            >
+              Automatically explain what every module,
+              class and function does using clear natural
+              language.
+            </p>
+
+          </div>
+
+
+          {/* Feature 2 */}
+
+          <div
+            style={{
+              background: "#ffffff",
+              border:
+                "1px solid #e5e7eb",
+              borderRadius: "12px",
+              padding: "28px",
+              transition:
+                "transform 0.25s ease, box-shadow 0.25s ease",
+            }}
+            onMouseEnter={(event) => {
+              event.currentTarget.style.transform =
+                "translateY(-4px)";
+              event.currentTarget.style.boxShadow =
+                "0 15px 30px rgba(15,23,42,0.07)";
+            }}
+            onMouseLeave={(event) => {
+              event.currentTarget.style.transform =
+                "translateY(0)";
+              event.currentTarget.style.boxShadow =
+                "none";
+            }}
+          >
+
+            <div
+              style={{
+                width: "45px",
+                height: "45px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                borderRadius: "9px",
+                background: "#eff6ff",
+                color: "#2563eb",
+                fontSize: "21px",
+                marginBottom: "18px",
+              }}
+            >
+              ◇
+            </div>
+
+
+            <h3
+              style={{
+                fontSize: "17px",
+                marginBottom: "8px",
+              }}
+            >
+              Dependency Intelligence
+            </h3>
+
+
+            <p
+              style={{
+                fontSize: "13px",
+                lineHeight: "1.7",
+              }}
+            >
+              Visualize relationships between modules and
+              identify high-coupling and circular dependencies.
+            </p>
+
+          </div>
+
+
+          {/* Feature 3 */}
+
+          <div
+            style={{
+              background: "#ffffff",
+              border:
+                "1px solid #e5e7eb",
+              borderRadius: "12px",
+              padding: "28px",
+              transition:
+                "transform 0.25s ease, box-shadow 0.25s ease",
+            }}
+            onMouseEnter={(event) => {
+              event.currentTarget.style.transform =
+                "translateY(-4px)";
+              event.currentTarget.style.boxShadow =
+                "0 15px 30px rgba(15,23,42,0.07)";
+            }}
+            onMouseLeave={(event) => {
+              event.currentTarget.style.transform =
+                "translateY(0)";
+              event.currentTarget.style.boxShadow =
+                "none";
+            }}
+          >
+
+            <div
+              style={{
+                width: "45px",
+                height: "45px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                borderRadius: "9px",
+                background: "#f0fdf4",
+                color: "#16a34a",
+                fontSize: "21px",
+                marginBottom: "18px",
+              }}
+            >
+              ✓
+            </div>
+
+
+            <h3
+              style={{
+                fontSize: "17px",
+                marginBottom: "8px",
+              }}
+            >
+              Automated Unit Tests
+            </h3>
+
+
+            <p
+              style={{
+                fontSize: "13px",
+                lineHeight: "1.7",
+              }}
+            >
+              Generate meaningful unit tests and track
+              line coverage against your legacy code.
+            </p>
+
+          </div>
+
+
+          {/* Feature 4 */}
+
+          <div
+            style={{
+              background: "#ffffff",
+              border:
+                "1px solid #e5e7eb",
+              borderRadius: "12px",
+              padding: "28px",
+              transition:
+                "transform 0.25s ease, box-shadow 0.25s ease",
+            }}
+            onMouseEnter={(event) => {
+              event.currentTarget.style.transform =
+                "translateY(-4px)";
+              event.currentTarget.style.boxShadow =
+                "0 15px 30px rgba(15,23,42,0.07)";
+            }}
+            onMouseLeave={(event) => {
+              event.currentTarget.style.transform =
+                "translateY(0)";
+              event.currentTarget.style.boxShadow =
+                "none";
+            }}
+          >
+
+            <div
+              style={{
+                width: "45px",
+                height: "45px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                borderRadius: "9px",
+                background: "#fff7ed",
+                color: "#ea580c",
+                fontSize: "21px",
+                marginBottom: "18px",
+              }}
+            >
+              ↻
+            </div>
+
+
+            <h3
+              style={{
+                fontSize: "17px",
+                marginBottom: "8px",
+              }}
+            >
+              Safe Code Modernization
+            </h3>
+
+
+            <p
+              style={{
+                fontSize: "13px",
+                lineHeight: "1.7",
+              }}
+            >
+              Compare legacy and modernized code while
+              detecting possible breaking changes.
+            </p>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+      {/* ========================================================
+          HOW IT WORKS
+      ========================================================= */}
+
+      <section
+        style={{
+          background: "#ffffff",
+          borderTop:
+            "1px solid #e5e7eb",
+          borderBottom:
+            "1px solid #e5e7eb",
+          padding: "90px 25px",
+        }}
+      >
+
+        <div
+          style={{
+            maxWidth: "1050px",
+            margin: "0 auto",
+          }}
+        >
+
+          <div
+            style={{
+              textAlign: "center",
+              marginBottom: "50px",
+            }}
+          >
+
+            <h2
+              style={{
+                fontSize: "32px",
+                marginBottom: "10px",
+              }}
+            >
+              How CodeOracle Works
+            </h2>
+
+
+            <p
+              style={{
+                color: "#64748b",
+                fontSize: "14px",
+              }}
+            >
+              From legacy code to modernization insights in four steps.
+            </p>
+
+          </div>
+
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns:
+                "repeat(4, 1fr)",
+              gap: "20px",
+            }}
+          >
+
+            {[
+              [
+                "01",
+                "Upload",
+                "Upload a ZIP file or connect a GitHub repository.",
+              ],
+              [
+                "02",
+                "Analyze",
+                "CodeOracle parses and understands your codebase.",
+              ],
+              [
+                "03",
+                "Generate",
+                "Generate explanations, dependencies and tests.",
+              ],
+              [
+                "04",
+                "Modernize",
+                "Get modernized code and breaking-change warnings.",
+              ],
+            ].map(([number, title, text]) => (
+
+              <div
+                key={number}
+                style={{
+                  textAlign: "center",
+                  padding: "10px",
+                }}
+              >
+
+                <div
+                  style={{
+                    width: "48px",
+                    height: "48px",
+                    margin:
+                      "0 auto 15px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderRadius: "50%",
+                    background: "#eff6ff",
+                    color: "#2563eb",
+                    fontSize: "12px",
+                    fontWeight: "800",
+                  }}
+                >
+                  {number}
+                </div>
+
+
+                <h3
+                  style={{
+                    fontSize: "16px",
+                    marginBottom: "7px",
+                  }}
+                >
+                  {title}
+                </h3>
+
+
+                <p
+                  style={{
+                    color: "#64748b",
+                    fontSize: "12px",
+                    lineHeight: "1.6",
+                  }}
+                >
+                  {text}
+                </p>
+
+              </div>
+
+            ))}
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+      {/* ========================================================
+          ABOUT / WHY SECTION
+      ========================================================= */}
+
+      <section
+        style={{
+          maxWidth: "1050px",
+          margin: "0 auto",
+          padding: "90px 25px",
+        }}
+      >
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns:
+              "1fr 1fr",
+            gap: "50px",
+            alignItems: "center",
+          }}
+        >
+
+          <div>
+
+            <div
+              style={{
+                color: "#2563eb",
+                fontSize: "11px",
+                fontWeight: "800",
+                letterSpacing: "1px",
+                textTransform: "uppercase",
+                marginBottom: "12px",
+              }}
+            >
+              Why CodeOracle?
+            </div>
+
+
+            <h2
+              style={{
+                fontSize: "34px",
+                lineHeight: "1.2",
+                marginBottom: "18px",
+              }}
+            >
+              Legacy software shouldn't
+              be a black box.
+            </h2>
+
+
+            <p
+              style={{
+                fontSize: "14px",
+                lineHeight: "1.8",
+                marginBottom: "20px",
+              }}
+            >
+              Many organizations depend on old software that
+              contains years of business knowledge. When the
+              original developers leave, understanding that
+              knowledge becomes a major challenge.
+            </p>
+
+
+            <p
+              style={{
+                fontSize: "14px",
+                lineHeight: "1.8",
+              }}
+            >
+              CodeOracle helps developers understand the existing
+              system before changing it, reducing modernization
+              risks and improving knowledge transfer.
+            </p>
+
+
+            <button
+              onClick={goToAbout}
+              style={{
+                marginTop: "25px",
+                padding: "11px 18px",
+                border:
+                  "1px solid #dbe3ed",
+                background: "#ffffff",
+                color: "#2563eb",
+                borderRadius: "7px",
+                fontSize: "12px",
+                fontWeight: "700",
+                cursor: "pointer",
+              }}
+            >
+              Learn More About CodeOracle →
+            </button>
+
+          </div>
+
+
+          {/* Right visual */}
+
+          <div
+            style={{
+              background: "#111827",
+              borderRadius: "14px",
+              padding: "25px",
+              boxShadow:
+                "0 20px 40px rgba(15,23,42,0.12)",
+            }}
+          >
+
+            <div
+              style={{
+                color: "#94a3b8",
+                fontSize: "10px",
+                marginBottom: "20px",
+                fontFamily:
+                  "JetBrains Mono, monospace",
+              }}
+            >
+              CODEBASE TRANSFORMATION
+            </div>
+
+
+            <div
+              style={{
+                display: "grid",
+                gap: "10px",
+              }}
+            >
+
+              <div
+                style={{
+                  padding: "14px",
+                  borderRadius: "7px",
+                  background: "#1e293b",
+                  color: "#cbd5e1",
+                  fontSize: "12px",
+                  fontFamily:
+                    "JetBrains Mono, monospace",
+                }}
+              >
+                Legacy Code
+              </div>
+
+
+              <div
+                style={{
+                  textAlign: "center",
+                  color: "#60a5fa",
+                  fontSize: "18px",
+                }}
+              >
+                ↓
+              </div>
+
+
+              <div
+                style={{
+                  padding: "14px",
+                  borderRadius: "7px",
+                  background: "#172554",
+                  border:
+                    "1px solid #1d4ed8",
+                  color: "#93c5fd",
+                  fontSize: "12px",
+                  fontWeight: "700",
+                  fontFamily:
+                    "JetBrains Mono, monospace",
+                  textAlign: "center",
+                }}
+              >
+                CodeOracle AI
+              </div>
+
+
+              <div
+                style={{
+                  textAlign: "center",
+                  color: "#60a5fa",
+                  fontSize: "18px",
+                }}
+              >
+                ↓
+              </div>
+
+
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns:
+                    "1fr 1fr",
+                  gap: "8px",
+                }}
+              >
 
                 {[
-                  1, 2, 3, 4, 5,
-                  6, 7, 8, 9, 10,
-                  11, 12, 13, 14,
-                ].map((number) => (
+                  "Explanation",
+                  "Dependencies",
+                  "Tests",
+                  "Modern Code",
+                ].map((item) => (
 
-                  <span key={number}>
-                    {number}
-                  </span>
+                  <div
+                    key={item}
+                    style={{
+                      padding: "12px 8px",
+                      textAlign: "center",
+                      borderRadius: "6px",
+                      background: "#1e293b",
+                      color: "#cbd5e1",
+                      fontSize: "10px",
+                    }}
+                  >
+                    {item}
+                  </div>
 
                 ))}
 
               </div>
 
-
-              <pre>
-                <code>
-{`def process_order(data):
-    result = []
-
-    for item in data:
-        if item["active"]:
-            value = (
-                item["price"]
-                * item["quantity"]
-            )
-
-            result.append(value)
-
-    return sum(result)`}
-                </code>
-              </pre>
-
-            </div>
-
-
-            <div className="ai-analysis-preview">
-
-              <div className="analysis-icon">
-                ✦
-              </div>
-
-              <div>
-
-                <strong>
-                  CodeOracle Analysis
-                </strong>
-
-                <span>
-                  Legacy function detected
-                </span>
-
-              </div>
-
-              <div className="analysis-status">
-                ✓
-              </div>
-
-            </div>
-
-          </div>
-
-
-          {/* FLOATING CARDS */}
-
-          <div className="floating-card explanation-float">
-
-            <div className="float-icon">
-              AI
-            </div>
-
-            <div>
-
-              <strong>
-                Explanation
-              </strong>
-
-              <span>
-                Function analyzed
-              </span>
-
-            </div>
-
-            <div className="float-check">
-              ✓
-            </div>
-
-          </div>
-
-
-          <div className="floating-card test-float">
-
-            <div className="float-icon test">
-              ✓
-            </div>
-
-            <div>
-
-              <strong>
-                Tests Generated
-              </strong>
-
-              <span>
-                84% coverage
-              </span>
-
             </div>
 
           </div>
@@ -254,623 +1559,83 @@ function Home() {
       </section>
 
 
-      {/* =====================================================
-          TRUST / STATS
-      ====================================================== */}
-
-      <section className="stats-section">
-
-        <div className="stat-item">
-
-          <strong>
-            10K+
-          </strong>
-
-          <span>
-            Lines supported
-          </span>
-
-        </div>
-
-
-        <div className="stat-divider"></div>
-
-
-        <div className="stat-item">
-
-          <strong>
-            4
-          </strong>
-
-          <span>
-            Languages
-          </span>
-
-        </div>
-
-
-        <div className="stat-divider"></div>
-
-
-        <div className="stat-item">
-
-          <strong>
-            60%+
-          </strong>
-
-          <span>
-            Target test coverage
-          </span>
-
-        </div>
-
-
-        <div className="stat-divider"></div>
-
-
-        <div className="stat-item">
-
-          <strong>
-            AI
-          </strong>
-
-          <span>
-            Code intelligence
-          </span>
-
-        </div>
-
-      </section>
-
-
-      {/* =====================================================
-          OVERVIEW
-      ====================================================== */}
-
-      <section className="overview-section">
-
-        <div className="section-heading">
-
-          <div className="section-badge">
-            WHY CODEORACLE?
-          </div>
-
-          <h2>
-            Legacy code shouldn't be
-            <span> a mystery.</span>
-          </h2>
-
-          <p>
-            CodeOracle helps development teams understand
-            existing systems before they modernize them.
-            Instead of manually reading thousands of lines,
-            get an AI-generated engineering overview in minutes.
-          </p>
-
-        </div>
-
-
-        <div className="feature-grid">
-
-          {/* FEATURE 1 */}
-
-          <div className="feature-card">
-
-            <div className="feature-number">
-              01
-            </div>
-
-            <div className="feature-icon">
-              AI
-            </div>
-
-            <h3>
-              Understand
-            </h3>
-
-            <p>
-              Get clear natural-language explanations
-              of modules, classes and functions.
-            </p>
-
-            <button
-              onClick={() =>
-                scrollToSection("explanation")
-              }
-            >
-              View explanations →
-            </button>
-
-          </div>
-
-
-          {/* FEATURE 2 */}
-
-          <div className="feature-card">
-
-            <div className="feature-number">
-              02
-            </div>
-
-            <div className="feature-icon">
-              ↗
-            </div>
-
-            <h3>
-              Visualize
-            </h3>
-
-            <p>
-              Automatically generate dependency graphs
-              to understand how your codebase is connected.
-            </p>
-
-            <button
-              onClick={() =>
-                scrollToSection("dependency-graph")
-              }
-            >
-              View dependencies →
-            </button>
-
-          </div>
-
-
-          {/* FEATURE 3 */}
-
-          <div className="feature-card">
-
-            <div className="feature-number">
-              03
-            </div>
-
-            <div className="feature-icon">
-              ✓
-            </div>
-
-            <h3>
-              Test
-            </h3>
-
-            <p>
-              Generate unit tests automatically and
-              measure coverage before refactoring.
-            </p>
-
-            <button
-              onClick={() =>
-                scrollToSection("generated-tests")
-              }
-            >
-              View tests →
-            </button>
-
-          </div>
-
-
-          {/* FEATURE 4 */}
-
-          <div className="feature-card">
-
-            <div className="feature-number">
-              04
-            </div>
-
-            <div className="feature-icon">
-              &lt;/&gt;
-            </div>
-
-            <h3>
-              Modernize
-            </h3>
-
-            <p>
-              Receive AI-proposed refactored code with
-              safety checks and breaking-change warnings.
-            </p>
-
-            <button
-              onClick={() =>
-                scrollToSection("refactored-code")
-              }
-            >
-              View refactoring →
-            </button>
-
-          </div>
-
-        </div>
-
-      </section>
-
-
-      {/* =====================================================
-          HOW IT WORKS
-      ====================================================== */}
+      {/* ========================================================
+          FINAL CTA
+      ========================================================= */}
 
       <section
-        className="how-section"
-        id="how-it-works"
+        style={{
+          background: "#111827",
+          color: "#ffffff",
+          padding: "80px 25px",
+          textAlign: "center",
+        }}
       >
 
-        <div className="section-heading">
+        <div
+          style={{
+            maxWidth: "750px",
+            margin: "0 auto",
+          }}
+        >
 
-          <div className="section-badge">
-            HOW IT WORKS
+          <div
+            style={{
+              color: "#60a5fa",
+              fontSize: "11px",
+              fontWeight: "800",
+              letterSpacing: "1px",
+              marginBottom: "12px",
+            }}
+          >
+            START WITH YOUR CODE
           </div>
 
-          <h2>
-            From legacy code to
-            <span> modern insight.</span>
+
+          <h2
+            style={{
+              color: "#ffffff",
+              fontSize:
+                "clamp(30px, 5vw, 44px)",
+              marginBottom: "15px",
+              letterSpacing: "-1px",
+            }}
+          >
+            Turn Legacy Code
+            Into Understanding.
           </h2>
 
-          <p>
-            A simple four-step pipeline turns an unfamiliar
-            codebase into actionable engineering knowledge.
+
+          <p
+            style={{
+              color: "#94a3b8",
+              fontSize: "14px",
+              lineHeight: "1.7",
+              marginBottom: "28px",
+            }}
+          >
+            Upload your codebase and let CodeOracle reveal
+            the structure, behavior, tests and modernization
+            opportunities hidden inside your software.
           </p>
 
-        </div>
-
-
-        <div className="steps-container">
-
-          <div className="step-line"></div>
-
-
-          {/* STEP 1 */}
-
-          <div className="step">
-
-            <div className="step-number">
-              01
-            </div>
-
-            <div className="step-content">
-
-              <span>
-                INPUT
-              </span>
-
-              <h3>
-                Upload your code
-              </h3>
-
-              <p>
-                Upload a ZIP file containing your project
-                or connect a GitHub repository.
-              </p>
-
-            </div>
-
-          </div>
-
-
-          {/* STEP 2 */}
-
-          <div className="step">
-
-            <div className="step-number">
-              02
-            </div>
-
-            <div className="step-content">
-
-              <span>
-                ANALYZE
-              </span>
-
-              <h3>
-                AI understands it
-              </h3>
-
-              <p>
-                CodeOracle parses files, functions,
-                dependencies and relationships.
-              </p>
-
-            </div>
-
-          </div>
-
-
-          {/* STEP 3 */}
-
-          <div className="step">
-
-            <div className="step-number">
-              03
-            </div>
-
-            <div className="step-content">
-
-              <span>
-                GENERATE
-              </span>
-
-              <h3>
-                Build engineering insights
-              </h3>
-
-              <p>
-                Generate explanations, dependency graphs
-                and automated unit tests.
-              </p>
-
-            </div>
-
-          </div>
-
-
-          {/* STEP 4 */}
-
-          <div className="step">
-
-            <div className="step-number">
-              04
-            </div>
-
-            <div className="step-content">
-
-              <span>
-                MODERNIZE
-              </span>
-
-              <h3>
-                Refactor safely
-              </h3>
-
-              <p>
-                Receive modern code and breaking-change
-                warnings before making production changes.
-              </p>
-
-            </div>
-
-          </div>
-
-        </div>
-
-      </section>
-
-
-      {/* =====================================================
-          OUTPUT TABS
-      ====================================================== */}
-
-      <section className="outputs-section">
-
-        <div className="section-heading">
-
-          <div className="section-badge">
-            ONE CODEBASE. FOUR INSIGHTS.
-          </div>
-
-          <h2>
-            Everything you need to
-            <span> modernize.</span>
-          </h2>
-
-        </div>
-
-
-        <div className="output-tabs">
 
           <button
-            className={
-              activeTab === "overview"
-                ? "output-tab active"
-                : "output-tab"
-            }
-            onClick={() =>
-              setActiveTab("overview")
-            }
+            onClick={goToUpload}
+            style={{
+              padding: "14px 25px",
+              border: "none",
+              borderRadius: "8px",
+              background: "#2563eb",
+              color: "#ffffff",
+              fontSize: "14px",
+              fontWeight: "700",
+              cursor: "pointer",
+              boxShadow:
+                "0 10px 25px rgba(37,99,235,0.25)",
+            }}
           >
-            Overview
-          </button>
-
-          <button
-            className={
-              activeTab === "explanation"
-                ? "output-tab active"
-                : "output-tab"
-            }
-            onClick={() =>
-              setActiveTab("explanation")
-            }
-          >
-            Explanation
-          </button>
-
-          <button
-            className={
-              activeTab === "tests"
-                ? "output-tab active"
-                : "output-tab"
-            }
-            onClick={() =>
-              setActiveTab("tests")
-            }
-          >
-            Tests
-          </button>
-
-          <button
-            className={
-              activeTab === "refactor"
-                ? "output-tab active"
-                : "output-tab"
-            }
-            onClick={() =>
-              setActiveTab("refactor")
-            }
-          >
-            Refactoring
-          </button>
-
-        </div>
-
-
-        <div className="output-preview">
-
-          {activeTab === "overview" && (
-
-            <div className="preview-content">
-
-              <div className="preview-icon">
-                AI
-              </div>
-
-              <div>
-
-                <span>
-                  CODEBASE OVERVIEW
-                </span>
-
-                <h3>
-                  Your legacy project, explained.
-                </h3>
-
-                <p>
-                  CodeOracle maps the architecture,
-                  identifies important modules and
-                  explains what each component does.
-                </p>
-
-              </div>
-
-            </div>
-
-          )}
-
-
-          {activeTab === "explanation" && (
-
-            <div className="preview-content">
-
-              <div className="preview-icon">
-                ✦
-              </div>
-
-              <div>
-
-                <span>
-                  AI EXPLANATION
-                </span>
-
-                <h3>
-                  process_order()
-                </h3>
-
-                <p>
-                  Calculates the total value of active
-                  order items by multiplying price and
-                  quantity and aggregating the results.
-                </p>
-
-              </div>
-
-            </div>
-
-          )}
-
-
-          {activeTab === "tests" && (
-
-            <div className="preview-content">
-
-              <div className="preview-icon success">
-                ✓
-              </div>
-
-              <div>
-
-                <span>
-                  GENERATED TESTS
-                </span>
-
-                <h3>
-                  84% estimated coverage
-                </h3>
-
-                <p>
-                  CodeOracle generated unit tests covering
-                  normal inputs, edge cases and invalid data.
-                </p>
-
-              </div>
-
-            </div>
-
-          )}
-
-
-          {activeTab === "refactor" && (
-
-            <div className="preview-content">
-
-              <div className="preview-icon">
-                &lt;/&gt;
-              </div>
-
-              <div>
-
-                <span>
-                  AI REFACTOR
-                </span>
-
-                <h3>
-                  Modern code + safety warnings
-                </h3>
-
-                <p>
-                  Receive cleaner code together with
-                  detected breaking changes and recommended
-                  migration actions.
-                </p>
-
-              </div>
-
-            </div>
-
-          )}
-
-        </div>
-
-      </section>
-
-
-      {/* =====================================================
-          CTA
-      ====================================================== */}
-
-      <section className="cta-section">
-
-        <div className="cta-glow"></div>
-
-        <div className="cta-content">
-
-          <div className="section-badge cta-badge">
-            START YOUR ANALYSIS
-          </div>
-
-          <h2>
-            Your legacy code has
-            <br />
-            a story. <span>Let's decode it.</span>
-          </h2>
-
-          <p>
-            Upload your codebase and let CodeOracle
-            turn thousands of lines of legacy code
-            into clear engineering insight.
-          </p>
-
-          <button
-            className="cta-button"
-            onClick={handleGetStarted}
-          >
-            Start Analyzing
-            <span>→</span>
+            Start Code Analysis →
           </button>
 
         </div>
@@ -878,1325 +1643,75 @@ function Home() {
       </section>
 
 
-      {/* =====================================================
-          CSS
-      ====================================================== */}
+      {/* ========================================================
+          RESPONSIVE STYLE
+      ========================================================= */}
 
       <style>{`
 
-        * {
-          box-sizing: border-box;
-        }
-
-
-        /* =================================================
-           HOME
-        ================================================= */
-
-        .home-page {
-          width: 100%;
-
-          overflow: hidden;
-
-          background: #ffffff;
-
-          color: #111827;
-        }
-
-
-        /* =================================================
-           HERO
-        ================================================= */
-
-        .hero-section {
-          position: relative;
-
-          min-height: 680px;
-
-          padding:
-            110px
-            max(30px, 7vw)
-            100px;
-
-          display: grid;
-
-          grid-template-columns:
-            1fr 1fr;
-
-          align-items: center;
-
-          gap: 70px;
-
-          overflow: hidden;
-
-          background: #f8fafc;
-        }
-
-        .hero-grid {
-          position: absolute;
-
-          inset: 0;
-
-          opacity: 0.45;
-
-          background-image:
-            linear-gradient(
-              #e2e8f0 1px,
-              transparent 1px
-            ),
-            linear-gradient(
-              90deg,
-              #e2e8f0 1px,
-              transparent 1px
-            );
-
-          background-size:
-            55px 55px;
-
-          mask-image:
-            linear-gradient(
-              to bottom,
-              black,
-              transparent
-            );
-        }
-
-        .hero-content {
-          position: relative;
-
-          z-index: 2;
-
-          max-width: 650px;
-        }
-
-        .hero-badge {
-          display: inline-flex;
-
-          align-items: center;
-
-          gap: 7px;
-
-          padding: 7px 12px;
-
-          margin-bottom: 22px;
-
-          border: 1px solid #bfdbfe;
-
-          border-radius: 20px;
-
-          background: #eff6ff;
-
-          color: #2563eb;
-
-          font-size: 8px;
-
-          font-weight: 700;
-
-          letter-spacing: 1px;
-        }
-
-        .badge-dot {
-          width: 6px;
-          height: 6px;
-
-          border-radius: 50%;
-
-          background: #2563eb;
-        }
-
-        .hero-content h1 {
-          margin: 0;
-
-          font-size:
-            clamp(42px, 5vw, 72px);
-
-          line-height: 1.02;
-
-          letter-spacing: -3px;
-
-          font-weight: 800;
-        }
-
-        .hero-content h1 span {
-          color: #2563eb;
-        }
-
-        .hero-description {
-          max-width: 580px;
-
-          margin: 24px 0 0;
-
-          color: #64748b;
-
-          font-size: 15px;
-
-          line-height: 1.8;
-        }
-
-
-        /* =================================================
-           HERO BUTTONS
-        ================================================= */
-
-        .hero-buttons {
-          display: flex;
-
-          align-items: center;
-
-          gap: 10px;
-
-          margin-top: 28px;
-        }
-
-        .primary-button,
-        .secondary-button {
-          padding: 12px 18px;
-
-          border-radius: 7px;
-
-          font-size: 10px;
-
-          font-weight: 700;
-
-          cursor: pointer;
-        }
-
-        .primary-button {
-          display: flex;
-
-          align-items: center;
-
-          gap: 10px;
-
-          border: 1px solid #2563eb;
-
-          background: #2563eb;
-
-          color: #ffffff;
-
-          box-shadow:
-            0 8px 20px
-            rgba(37, 99, 235, 0.18);
-        }
-
-        .primary-button:hover {
-          background: #1d4ed8;
-        }
-
-        .primary-button span {
-          font-size: 14px;
-        }
-
-        .secondary-button {
-          border: 1px solid #d1d5db;
-
-          background: #ffffff;
-
-          color: #475569;
-        }
-
-        .secondary-button:hover {
-          border-color: #93c5fd;
-
-          color: #2563eb;
-        }
-
-
-        /* =================================================
-           LANGUAGES
-        ================================================= */
-
-        .supported-languages {
-          display: flex;
-
-          align-items: center;
-
-          flex-wrap: wrap;
-
-          gap: 6px;
-
-          margin-top: 22px;
-        }
-
-        .supported-languages > span {
-          margin-right: 3px;
-
-          color: #94a3b8;
-
-          font-size: 7px;
-
-          font-weight: 700;
-        }
-
-        .language-pill {
-          padding: 5px 8px;
-
-          border: 1px solid #e2e8f0;
-
-          border-radius: 5px;
-
-          background: #ffffff;
-
-          color: #64748b;
-
-          font-family: monospace;
-
-          font-size: 7px;
-        }
-
-
-        /* =================================================
-           HERO CODE
-        ================================================= */
-
-        .hero-code-wrapper {
-          position: relative;
-
-          z-index: 2;
-
-          min-height: 460px;
-
-          display: flex;
-
-          align-items: center;
-
-          justify-content: center;
-        }
-
-        .code-card {
-          width: 100%;
-
-          max-width: 510px;
-
-          overflow: hidden;
-
-          border:
-            1px solid
-            #1e293b;
-
-          border-radius: 11px;
-
-          background: #0f172a;
-
-          box-shadow:
-            0 30px 70px
-            rgba(15, 23, 42, 0.2);
-
-          transform:
-            perspective(1000px)
-            rotateY(-4deg);
-        }
-
-        .code-card-header {
-          height: 46px;
-
-          padding: 0 13px;
-
-          display: flex;
-
-          align-items: center;
-
-          gap: 10px;
-
-          background: #111827;
-
-          border-bottom:
-            1px solid
-            #1e293b;
-        }
-
-        .window-controls {
-          display: flex;
-
-          gap: 4px;
-        }
-
-        .window-controls span {
-          width: 7px;
-          height: 7px;
-
-          border-radius: 50%;
-
-          background: #475569;
-        }
-
-        .code-file-name {
-          flex: 1;
-
-          color: #64748b;
-
-          font-family: monospace;
-
-          font-size: 8px;
-        }
-
-        .ai-label {
-          padding: 4px 7px;
-
-          border-radius: 4px;
-
-          background: #1e3a8a;
-
-          color: #93c5fd;
-
-          font-size: 7px;
-
-          font-weight: 700;
-        }
-
-        .code-card-body {
-          display: flex;
-
-          min-height: 340px;
-
-          padding: 17px 0;
-
-          overflow: hidden;
-        }
-
-        .mini-line-numbers {
-          width: 42px;
-
-          flex-shrink: 0;
-
-          padding-right: 9px;
-
-          text-align: right;
-
-          color: #334155;
-
-          font-family: monospace;
-
-          font-size: 8px;
-
-          line-height: 1.9;
-        }
-
-        .mini-line-numbers span {
-          display: block;
-        }
-
-        .code-card-body pre {
-          margin: 0;
-
-          padding-left: 10px;
-
-          overflow: hidden;
-
-          color: #bfdbfe;
-
-          font-family: monospace;
-
-          font-size: 9px;
-
-          line-height: 1.9;
-        }
-
-        .ai-analysis-preview {
-          min-height: 62px;
-
-          padding: 11px 15px;
-
-          display: flex;
-
-          align-items: center;
-
-          gap: 9px;
-
-          background: #111827;
-
-          border-top:
-            1px solid
-            #1e293b;
-        }
-
-        .analysis-icon {
-          width: 29px;
-          height: 29px;
-
-          display: flex;
-
-          align-items: center;
-          justify-content: center;
-
-          border-radius: 6px;
-
-          background: #1e3a8a;
-
-          color: #93c5fd;
-
-          font-size: 8px;
-
-          font-weight: 700;
-        }
-
-        .ai-analysis-preview div:nth-child(2) {
-          flex: 1;
-        }
-
-        .ai-analysis-preview strong {
-          display: block;
-
-          color: #e2e8f0;
-
-          font-size: 8px;
-        }
-
-        .ai-analysis-preview span {
-          display: block;
-
-          margin-top: 3px;
-
-          color: #64748b;
-
-          font-size: 7px;
-        }
-
-        .analysis-status {
-          color: #4ade80;
-
-          font-size: 12px;
-        }
-
-
-        /* =================================================
-           FLOATING CARDS
-        ================================================= */
-
-        .floating-card {
-          position: absolute;
-
-          display: flex;
-
-          align-items: center;
-
-          gap: 8px;
-
-          padding: 9px 11px;
-
-          border:
-            1px solid
-            #e2e8f0;
-
-          border-radius: 8px;
-
-          background: #ffffff;
-
-          box-shadow:
-            0 15px 30px
-            rgba(15, 23, 42, 0.12);
-        }
-
-        .explanation-float {
-          top: 35px;
-
-          left: -25px;
-        }
-
-        .test-float {
-          right: -20px;
-
-          bottom: 35px;
-        }
-
-        .float-icon {
-          width: 27px;
-          height: 27px;
-
-          display: flex;
-
-          align-items: center;
-          justify-content: center;
-
-          border-radius: 6px;
-
-          background: #eff6ff;
-
-          color: #2563eb;
-
-          font-size: 7px;
-
-          font-weight: 700;
-        }
-
-        .float-icon.test {
-          background: #f0fdf4;
-
-          color: #16a34a;
-        }
-
-        .floating-card strong {
-          display: block;
-
-          color: #374151;
-
-          font-size: 8px;
-        }
-
-        .floating-card span {
-          display: block;
-
-          margin-top: 2px;
-
-          color: #94a3b8;
-
-          font-size: 7px;
-        }
-
-        .float-check {
-          color: #16a34a;
-
-          font-size: 11px;
-        }
-
-
-        /* =================================================
-           STATS
-        ================================================= */
-
-        .stats-section {
-          min-height: 100px;
-
-          padding: 20px 7%;
-
-          display: flex;
-
-          align-items: center;
-
-          justify-content: space-around;
-
-          gap: 20px;
-
-          border-bottom:
-            1px solid
-            #e5e7eb;
-
-          background: #ffffff;
-        }
-
-        .stat-item {
-          text-align: center;
-        }
-
-        .stat-item strong {
-          display: block;
-
-          color: #2563eb;
-
-          font-size: 20px;
-
-          font-weight: 800;
-        }
-
-        .stat-item span {
-          display: block;
-
-          margin-top: 3px;
-
-          color: #94a3b8;
-
-          font-size: 8px;
-        }
-
-        .stat-divider {
-          width: 1px;
-
-          height: 30px;
-
-          background: #e5e7eb;
-        }
-
-
-        /* =================================================
-           SECTIONS
-        ================================================= */
-
-        .overview-section,
-        .how-section,
-        .outputs-section {
-          padding:
-            100px
-            max(20px, 7vw);
-        }
-
-        .section-heading {
-          max-width: 700px;
-
-          margin: 0 auto 45px;
-
-          text-align: center;
-        }
-
-        .section-badge {
-          display: inline-block;
-
-          margin-bottom: 12px;
-
-          color: #2563eb;
-
-          font-size: 8px;
-
-          font-weight: 700;
-
-          letter-spacing: 1px;
-        }
-
-        .section-heading h2 {
-          margin: 0;
-
-          color: #111827;
-
-          font-size:
-            clamp(30px, 4vw, 45px);
-
-          line-height: 1.15;
-
-          letter-spacing: -1.5px;
-        }
-
-        .section-heading h2 span {
-          color: #2563eb;
-        }
-
-        .section-heading p {
-          margin: 15px auto 0;
-
-          color: #64748b;
-
-          font-size: 13px;
-
-          line-height: 1.7;
-        }
-
-
-        /* =================================================
-           FEATURES
-        ================================================= */
-
-        .feature-grid {
-          max-width: 1100px;
-
-          margin: 0 auto;
-
-          display: grid;
-
-          grid-template-columns:
-            repeat(4, 1fr);
-
-          gap: 12px;
-        }
-
-        .feature-card {
-          position: relative;
-
-          padding: 22px;
-
-          border:
-            1px solid
-            #e5e7eb;
-
-          border-radius: 9px;
-
-          background: #ffffff;
-
-          transition:
-            transform 0.2s,
-            border-color 0.2s;
-        }
-
-        .feature-card:hover {
-          transform: translateY(-4px);
-
-          border-color: #bfdbfe;
-        }
-
-        .feature-number {
-          position: absolute;
-
-          top: 16px;
-
-          right: 16px;
-
-          color: #cbd5e1;
-
-          font-family: monospace;
-
-          font-size: 9px;
-        }
-
-        .feature-icon {
-          width: 38px;
-          height: 38px;
-
-          display: flex;
-
-          align-items: center;
-          justify-content: center;
-
-          margin-bottom: 20px;
-
-          border-radius: 8px;
-
-          background: #eff6ff;
-
-          color: #2563eb;
-
-          font-size: 9px;
-
-          font-weight: 700;
-        }
-
-        .feature-card h3 {
-          margin: 0 0 8px;
-
-          color: #374151;
-
-          font-size: 14px;
-        }
-
-        .feature-card p {
-          min-height: 65px;
-
-          margin: 0;
-
-          color: #6b7280;
-
-          font-size: 9px;
-
-          line-height: 1.7;
-        }
-
-        .feature-card button {
-          margin-top: 16px;
-
-          padding: 0;
-
-          border: none;
-
-          background: transparent;
-
-          color: #2563eb;
-
-          font-size: 8px;
-
-          font-weight: 700;
-
-          cursor: pointer;
-        }
-
-
-        /* =================================================
-           HOW IT WORKS
-        ================================================= */
-
-        .how-section {
-          background: #f8fafc;
-        }
-
-        .steps-container {
-          position: relative;
-
-          max-width: 900px;
-
-          margin: 0 auto;
-        }
-
-        .step {
-          position: relative;
-
-          display: grid;
-
-          grid-template-columns: 70px 1fr;
-
-          gap: 20px;
-
-          padding-bottom: 35px;
-        }
-
-        .step-number {
-          position: relative;
-
-          z-index: 2;
-
-          width: 45px;
-          height: 45px;
-
-          display: flex;
-
-          align-items: center;
-          justify-content: center;
-
-          border:
-            1px solid
-            #bfdbfe;
-
-          border-radius: 50%;
-
-          background: #ffffff;
-
-          color: #2563eb;
-
-          font-family: monospace;
-
-          font-size: 8px;
-
-          font-weight: 700;
-        }
-
-        .step-line {
-          position: absolute;
-
-          left: 22px;
-
-          top: 40px;
-
-          bottom: 45px;
-
-          width: 1px;
-
-          background: #bfdbfe;
-        }
-
-        .step-content span {
-          color: #2563eb;
-
-          font-size: 7px;
-
-          font-weight: 700;
-
-          letter-spacing: 1px;
-        }
-
-        .step-content h3 {
-          margin: 5px 0 5px;
-
-          color: #374151;
-
-          font-size: 15px;
-        }
-
-        .step-content p {
-          max-width: 550px;
-
-          margin: 0;
-
-          color: #64748b;
-
-          font-size: 9px;
-
-          line-height: 1.7;
-        }
-
-
-        /* =================================================
-           OUTPUTS
-        ================================================= */
-
-        .outputs-section {
-          background: #ffffff;
-        }
-
-        .output-tabs {
-          max-width: 600px;
-
-          margin: 0 auto 15px;
-
-          padding: 4px;
-
-          display: flex;
-
-          gap: 3px;
-
-          border-radius: 7px;
-
-          background: #f1f5f9;
-        }
-
-        .output-tab {
-          flex: 1;
-
-          padding: 9px 10px;
-
-          border: none;
-
-          border-radius: 5px;
-
-          background: transparent;
-
-          color: #64748b;
-
-          font-size: 8px;
-
-          cursor: pointer;
-        }
-
-        .output-tab.active {
-          background: #ffffff;
-
-          color: #2563eb;
-
-          font-weight: 700;
-
-          box-shadow:
-            0 1px 5px
-            rgba(0, 0, 0, 0.08);
-        }
-
-        .output-preview {
-          max-width: 800px;
-
-          min-height: 180px;
-
-          margin: 0 auto;
-
-          padding: 35px;
-
-          display: flex;
-
-          align-items: center;
-
-          border:
-            1px solid
-            #e5e7eb;
-
-          border-radius: 10px;
-
-          background: #f8fafc;
-        }
-
-        .preview-content {
-          display: flex;
-
-          align-items: flex-start;
-
-          gap: 15px;
-        }
-
-        .preview-icon {
-          width: 42px;
-          height: 42px;
-
-          flex-shrink: 0;
-
-          display: flex;
-
-          align-items: center;
-          justify-content: center;
-
-          border-radius: 8px;
-
-          background: #eff6ff;
-
-          color: #2563eb;
-
-          font-size: 9px;
-
-          font-weight: 700;
-        }
-
-        .preview-icon.success {
-          background: #f0fdf4;
-
-          color: #16a34a;
-        }
-
-        .preview-content > div:last-child > span {
-          color: #2563eb;
-
-          font-size: 7px;
-
-          font-weight: 700;
-
-          letter-spacing: 0.7px;
-        }
-
-        .preview-content h3 {
-          margin: 5px 0 6px;
-
-          color: #374151;
-
-          font-size: 16px;
-        }
-
-        .preview-content p {
-          max-width: 580px;
-
-          margin: 0;
-
-          color: #64748b;
-
-          font-size: 10px;
-
-          line-height: 1.7;
-        }
-
-
-        /* =================================================
-           CTA
-        ================================================= */
-
-        .cta-section {
-          position: relative;
-
-          overflow: hidden;
-
-          padding:
-            100px
-            20px;
-
-          background: #0f172a;
-
-          text-align: center;
-        }
-
-        .cta-glow {
-          position: absolute;
-
-          width: 500px;
-          height: 500px;
-
-          left: 50%;
-          top: 50%;
-
-          transform:
-            translate(-50%, -50%);
-
-          border-radius: 50%;
-
-          background:
-            radial-gradient(
-              circle,
-              rgba(37, 99, 235, 0.18),
-              transparent 65%
-            );
-        }
-
-        .cta-content {
-          position: relative;
-
-          z-index: 2;
-
-          max-width: 700px;
-
-          margin: 0 auto;
-        }
-
-        .cta-badge {
-          color: #60a5fa;
-        }
-
-        .cta-content h2 {
-          margin: 0;
-
-          color: #f8fafc;
-
-          font-size:
-            clamp(32px, 5vw, 50px);
-
-          line-height: 1.1;
-
-          letter-spacing: -2px;
-        }
-
-        .cta-content h2 span {
-          color: #60a5fa;
-        }
-
-        .cta-content p {
-          max-width: 560px;
-
-          margin: 18px auto 0;
-
-          color: #94a3b8;
-
-          font-size: 12px;
-
-          line-height: 1.8;
-        }
-
-        .cta-button {
-          margin-top: 25px;
-
-          padding: 12px 19px;
-
-          display: inline-flex;
-
-          align-items: center;
-
-          gap: 10px;
-
-          border: 1px solid #60a5fa;
-
-          border-radius: 7px;
-
-          background: #2563eb;
-
-          color: #ffffff;
-
-          font-size: 10px;
-
-          font-weight: 700;
-
-          cursor: pointer;
-        }
-
-        .cta-button:hover {
-          background: #1d4ed8;
-        }
-
-        .cta-button span {
-          font-size: 14px;
-        }
-
-
-        /* =================================================
-           TABLET
-        ================================================= */
-
         @media (max-width: 950px) {
 
-          .hero-section {
-            grid-template-columns: 1fr;
-
-            padding-top: 80px;
-
-            text-align: center;
-          }
-
-          .hero-content {
-            margin: 0 auto;
-          }
-
-          .hero-description {
-            margin-left: auto;
-
-            margin-right: auto;
-          }
-
-          .hero-buttons,
-          .supported-languages {
-            justify-content: center;
-          }
-
-          .hero-code-wrapper {
-            min-height: 400px;
-          }
-
-          .feature-grid {
-            grid-template-columns:
-              repeat(2, 1fr);
+          section > div {
+            max-width: 100%;
           }
 
         }
 
 
-        /* =================================================
-           MOBILE
-        ================================================= */
+        @media (max-width: 800px) {
+
+          section div[style*="grid-template-columns: minmax"] {
+            grid-template-columns: 1fr !important;
+          }
+
+
+          section div[style*="repeat(4, 1fr)"] {
+            grid-template-columns:
+              repeat(2, 1fr) !important;
+          }
+
+
+          section div[style*="grid-template-columns: 1fr 1fr"] {
+            grid-template-columns: 1fr !important;
+          }
+
+        }
+
 
         @media (max-width: 600px) {
 
-          .hero-section {
-            padding:
-              70px
-              18px
-              60px;
+          section {
+            padding-left: 18px !important;
+            padding-right: 18px !important;
           }
 
-          .hero-content h1 {
-            font-size: 42px;
 
-            letter-spacing: -2px;
+          h1 {
+            letter-spacing: -2px !important;
           }
 
-          .hero-description {
-            font-size: 13px;
+
+          section div[style*="repeat(2, 1fr)"] {
+            grid-template-columns: 1fr !important;
           }
 
-          .hero-buttons {
-            flex-direction: column;
 
-            width: 100%;
+          section div[style*="repeat(4, 1fr)"] {
+            grid-template-columns: 1fr 1fr !important;
           }
 
-          .primary-button,
-          .secondary-button {
-            width: 100%;
 
-            justify-content: center;
+          button {
+            max-width: 100%;
           }
 
-          .hero-code-wrapper {
-            min-height: 330px;
-          }
+        }
 
-          .code-card {
-            transform: none;
-          }
 
-          .floating-card {
-            display: none;
-          }
+        @media (max-width: 420px) {
 
-          .stats-section {
-            display: grid;
-
-            grid-template-columns:
-              repeat(2, 1fr);
-
-            padding: 25px 20px;
-
-            gap: 20px;
-          }
-
-          .stat-divider {
-            display: none;
-          }
-
-          .overview-section,
-          .how-section,
-          .outputs-section {
-            padding:
-              70px
-              18px;
-          }
-
-          .feature-grid {
-            grid-template-columns: 1fr;
-          }
-
-          .feature-card p {
-            min-height: auto;
-          }
-
-          .output-tabs {
-            overflow-x: auto;
-          }
-
-          .output-tab {
-            min-width: 90px;
-          }
-
-          .output-preview {
-            padding: 22px;
-          }
-
-          .preview-content {
-            flex-direction: column;
-          }
-
-          .step {
-            grid-template-columns: 55px 1fr;
-          }
-
-          .step-line {
-            left: 22px;
-          }
-
-          .cta-section {
-            padding:
-              80px
-              18px;
+          section div[style*="repeat(4, 1fr)"] {
+            grid-template-columns: 1fr !important;
           }
 
         }
