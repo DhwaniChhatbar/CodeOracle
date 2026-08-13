@@ -3,7 +3,6 @@ import React from "react";
 function Footer() {
   return (
     <footer className="footer">
-
       {/* Main Footer */}
       <div className="footer-container">
 
@@ -23,7 +22,6 @@ function Footer() {
           </p>
         </div>
 
-
         {/* Product Links */}
         <div className="footer-column">
           <h3>Product</h3>
@@ -35,7 +33,6 @@ function Footer() {
           <a href="#refactor">Code Refactoring</a>
         </div>
 
-
         {/* Resources */}
         <div className="footer-column">
           <h3>Resources</h3>
@@ -45,7 +42,6 @@ function Footer() {
           <a href="#github">GitHub</a>
           <a href="#about">About</a>
         </div>
-
 
         {/* Contact */}
         <div className="footer-column">
@@ -71,13 +67,10 @@ function Footer() {
             LinkedIn
           </a>
         </div>
-
       </div>
-
 
       {/* Bottom Footer */}
       <div className="footer-bottom">
-
         <p>
           © {new Date().getFullYear()} CodeOracle. All rights reserved.
         </p>
@@ -86,20 +79,12 @@ function Footer() {
           <a href="#privacy">Privacy Policy</a>
           <a href="#terms">Terms of Service</a>
         </div>
-
       </div>
 
-
-      {/* CSS */}
       <style>{`
-
         * {
           box-sizing: border-box;
         }
-
-        /* =========================
-           FOOTER
-        ========================= */
 
         .footer {
           width: 100%;
@@ -108,27 +93,15 @@ function Footer() {
           margin-top: 80px;
         }
 
-
-        /* =========================
-           MAIN CONTAINER
-        ========================= */
-
         .footer-container {
           max-width: 1200px;
           margin: 0 auto;
-
           padding: 60px 24px 50px;
 
           display: grid;
           grid-template-columns: 2fr 1fr 1fr 1fr;
-
           gap: 50px;
         }
-
-
-        /* =========================
-           BRAND
-        ========================= */
 
         .footer-brand {
           max-width: 350px;
@@ -151,7 +124,6 @@ function Footer() {
 
           background: #2563eb;
           color: #ffffff;
-
           border-radius: 8px;
 
           font-size: 16px;
@@ -169,41 +141,28 @@ function Footer() {
 
         .footer-description {
           color: #9ca3af;
-
           font-size: 14px;
           line-height: 1.7;
-
           margin: 0;
         }
-
-
-        /* =========================
-           FOOTER COLUMNS
-        ========================= */
 
         .footer-column {
           display: flex;
           flex-direction: column;
-
           gap: 13px;
         }
 
         .footer-column h3 {
           margin: 0 0 8px;
-
           font-size: 15px;
           font-weight: 600;
-
           color: #ffffff;
         }
 
         .footer-column a {
           text-decoration: none;
-
           color: #9ca3af;
-
           font-size: 14px;
-
           transition: color 0.2s ease;
         }
 
@@ -211,15 +170,9 @@ function Footer() {
           color: #60a5fa;
         }
 
-
-        /* =========================
-           BOTTOM
-        ========================= */
-
         .footer-bottom {
           max-width: 1200px;
           margin: 0 auto;
-
           padding: 20px 24px;
 
           border-top: 1px solid #374151;
@@ -227,22 +180,14 @@ function Footer() {
           display: flex;
           align-items: center;
           justify-content: space-between;
-
           gap: 20px;
         }
 
         .footer-bottom p {
           margin: 0;
-
           color: #9ca3af;
-
           font-size: 13px;
         }
-
-
-        /* =========================
-           BOTTOM LINKS
-        ========================= */
 
         .footer-bottom-links {
           display: flex;
@@ -251,11 +196,8 @@ function Footer() {
 
         .footer-bottom-links a {
           color: #9ca3af;
-
           text-decoration: none;
-
           font-size: 13px;
-
           transition: color 0.2s ease;
         }
 
@@ -263,32 +205,17 @@ function Footer() {
           color: #ffffff;
         }
 
-
-        /* =========================
-           TABLET
-        ========================= */
-
         @media (max-width: 850px) {
-
           .footer-container {
             grid-template-columns: 1fr 1fr;
             gap: 40px;
           }
-
         }
 
-
-        /* =========================
-           MOBILE
-        ========================= */
-
         @media (max-width: 600px) {
-
           .footer-container {
             grid-template-columns: 1fr;
-
             padding: 45px 20px 35px;
-
             gap: 35px;
           }
 
@@ -298,22 +225,17 @@ function Footer() {
 
           .footer-bottom {
             padding: 20px;
-
             flex-direction: column;
-
             text-align: center;
           }
 
           .footer-bottom-links {
             justify-content: center;
-
             gap: 15px;
           }
-
         }
-
       `}</style>
-    </>
+    </footer>
   );
 }
 

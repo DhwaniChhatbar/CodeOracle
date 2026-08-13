@@ -1,18 +1,18 @@
 import React, { useState } from "react";
 
 import Navbar from "./components/Navbar";
-import Home from "./components/Home";
-import Upload from "./components/Upload";
+import Home from "./pages/Home";
+import Upload from "./pages/Upload";
 import UploadBox from "./components/UploadBox";
 import GitHubInput from "./components/GitHubInput";
-import Processing from "./components/Processing";
+import Processing from "./pages/Processing";
 import ProcessingStatus from "./components/ProcessingStatus";
-import Dashboard from "./components/Dashboard";
+import Dashboard from "./pages/Dashboard";
 import ProjectStats from "./components/ProjectStats";
 import Explanation from "./components/Explanation";
 import DependencyGraph from "./components/DependencyGraph";
 import GeneratedTests from "./components/GeneratedTests";
-import RefactorCode from "./components/RefactorCode";
+import RefactoredCode from "./components/RefactoredCode";
 import BreakingChanges from "./components/BreakingChanges";
 import CodeViewer from "./components/CodeViewer";
 import Footer from "./components/Footer";
@@ -133,7 +133,7 @@ function App() {
 
           <GeneratedTests />
 
-          <RefactorCode />
+          <RefactoredCode />
 
           <BreakingChanges />
 
