@@ -4,6 +4,7 @@ const multer = require("multer");
 const unzipper = require("unzipper");
 const fs = require("fs");
 const fsp = require("fs").promises;
+const crypto = require("crypto");
 const dotenv = require("dotenv");
 
 const { GoogleGenAI } = require("@google/genai");
@@ -15,57 +16,212 @@ dotenv.config({
 });
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 5000;
+
+const projectsPath = path.join(__dirname, "projects");
 
 const upload = multer({
     dest: path.join(__dirname, "uploads")
 });
 
+// ------------------------------------------------------------
+// Middleware
+// ------------------------------------------------------------
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use(express.static(path.join(__dirname, "../frontend")));
+// Allow frontend to communicate with backend
+app.use((req, res, next) => {
+    res.header("Access-Control-Allow-Origin", "*");
+    res.header(
+        "Access-Control-Allow-Methods",
+        "GET,POST,DELETE,OPTIONS"
+    );
+    res.header(
+        "Access-Control-Allow-Headers",
+        "Content-Type"
+    );
 
-app.get("/", (req, res) => {
-    res.sendFile(path.join(__dirname, "../frontend/index.html"));
+    if (req.method === "OPTIONS") {
+        return res.sendStatus(200);
+    }
+
+    next();
 });
 
-// Gemini API test
-app.get("/api/gemini-test", async (req, res) => {
+// ------------------------------------------------------------
+// Helper functions
+// ------------------------------------------------------------
+
+function getProjectPath(projectId) {
+    return path.join(projectsPath, projectId);
+}
+
+function getProjectFilesPath(projectId) {
+    return path.join(getProjectPath(projectId), "files");
+}
+
+function getProjectAnalysisPath(projectId) {
+    return path.join(getProjectPath(projectId), "analysis");
+}
+
+function normalizePath(filePath) {
+    return filePath.replace(/\\/g, "/");
+}
+
+// ------------------------------------------------------------
+// Root route
+// ------------------------------------------------------------
+
+app.get("/", (req, res) => {
+    res.json({
+        success: true,
+        message: "CodeOracle backend is running."
+    });
+});
+
+// ------------------------------------------------------------
+// Health check
+// ------------------------------------------------------------
+
+app.get("/api/health", (req, res) => {
+    res.json({
+        success: true,
+        message: "CodeOracle backend is healthy."
+    });
+});
+
+// ------------------------------------------------------------
+// Upload codebase
+// POST /api/upload
+// ------------------------------------------------------------
+
+app.post("/api/upload", upload.single("file"), async (req, res) => {
     try {
-        if (!process.env.GEMINI_API_KEY) {
-            return res.status(500).json({
+        if (!req.file) {
+            return res.status(400).json({
                 success: false,
-                message: "GEMINI_API_KEY was not loaded from .env"
+                message: "Please upload a ZIP file."
             });
         }
 
-        const ai = new GoogleGenAI({
-            apiKey: process.env.GEMINI_API_KEY
-        });
+        const originalName = req.file.originalname;
 
-        const response = await ai.models.generateContent({
-            model: "gemini-3.6-flash",
-            contents: "Reply with exactly: Gemini connection successful."
-        });
+        if (!originalName.toLowerCase().endsWith(".zip")) {
+            fs.unlinkSync(req.file.path);
+
+            return res.status(400).json({
+                success: false,
+                message: "Only ZIP files are supported."
+            });
+        }
+
+        const projectId = crypto.randomUUID();
+
+        const projectPath = getProjectPath(projectId);
+        const filesPath = getProjectFilesPath(projectId);
+        const analysisPath = getProjectAnalysisPath(projectId);
+        const testsPath = path.join(projectPath, "tests");
+        const refactorPath = path.join(projectPath, "refactor");
+
+        // Create project folders
+        await fsp.mkdir(filesPath, { recursive: true });
+        await fsp.mkdir(analysisPath, { recursive: true });
+        await fsp.mkdir(testsPath, { recursive: true });
+        await fsp.mkdir(refactorPath, { recursive: true });
+
+        // Extract ZIP
+        await fs
+            .createReadStream(req.file.path)
+            .pipe(unzipper.Extract({ path: filesPath }))
+            .promise();
+
+        // Remove temporary uploaded ZIP
+        await fsp.unlink(req.file.path);
 
         res.json({
             success: true,
-            message: response.text
+            message: "Codebase uploaded successfully.",
+            projectId,
+            fileName: originalName
         });
 
     } catch (error) {
-        console.error("Gemini error:", error);
+        console.error("Upload error:", error);
+
+        if (req.file) {
+            try {
+                await fsp.unlink(req.file.path);
+            } catch {
+                // Temporary file may already be removed.
+            }
+        }
 
         res.status(500).json({
             success: false,
-            message: "Gemini API test failed.",
+            message: "Failed to upload codebase.",
             error: error.message
         });
     }
 });
 
-// Extract Python/JavaScript dependencies
+// ------------------------------------------------------------
+// Read supported project files
+// ------------------------------------------------------------
+
+async function readProjectFiles(projectId) {
+    const filesPath = getProjectFilesPath(projectId);
+
+    if (!fs.existsSync(filesPath)) {
+        throw new Error("Project not found.");
+    }
+
+    const supportedFiles = [];
+
+    async function readDirectory(directory) {
+        const entries = await fsp.readdir(directory, {
+            withFileTypes: true
+        });
+
+        for (const entry of entries) {
+            const fullPath = path.join(directory, entry.name);
+
+            if (entry.isDirectory()) {
+                await readDirectory(fullPath);
+            } else {
+                const extension = path.extname(entry.name).toLowerCase();
+
+                if (extension === ".py" || extension === ".js") {
+                    const content = await fsp.readFile(
+                        fullPath,
+                        "utf-8"
+                    );
+
+                    supportedFiles.push({
+                        name: normalizePath(
+                            path.relative(filesPath, fullPath)
+                        ),
+                        language:
+                            extension === ".py"
+                                ? "Python"
+                                : "JavaScript",
+                        content
+                    });
+                }
+            }
+        }
+    }
+
+    await readDirectory(filesPath);
+
+    return supportedFiles;
+}
+
+// ------------------------------------------------------------
+// Extract dependencies
+// ------------------------------------------------------------
+
 function extractDependencies(file) {
     const dependencies = [];
 
@@ -76,9 +232,7 @@ function extractDependencies(file) {
         let match;
 
         while ((match = importRegex.exec(file.content)) !== null) {
-            const moduleName = match[1] || match[2];
-
-            dependencies.push(moduleName);
+            dependencies.push(match[1] || match[2]);
         }
     }
 
@@ -103,131 +257,95 @@ function extractDependencies(file) {
     return [...new Set(dependencies)];
 }
 
-// Upload, read and analyze Python / JavaScript files
-app.post("/api/upload", upload.single("codebase"), async (req, res) => {
-    try {
-        if (!req.file) {
-            return res.status(400).json({
-                success: false,
-                message: "No ZIP file uploaded."
-            });
-        }
+// ------------------------------------------------------------
+// Build dependency graph
+// ------------------------------------------------------------
 
-        const zipPath = req.file.path;
+function buildDependencyGraph(files) {
+    const projectFiles = new Set(
+        files.map((file) => normalizePath(file.name))
+    );
 
-        const extractPath = path.join(
-            __dirname,
-            "uploads",
-            Date.now().toString()
-        );
+    const dependencyGraph = [];
 
-        fs.mkdirSync(extractPath, { recursive: true });
+    for (const file of files) {
+        const dependencies = extractDependencies(file);
 
-        await fs
-            .createReadStream(zipPath)
-            .pipe(unzipper.Extract({ path: extractPath }))
-            .promise();
+        for (const dependency of dependencies) {
+            let targetFile = dependency;
 
-        fs.unlinkSync(zipPath);
+            if (
+                file.language === "JavaScript" &&
+                dependency.startsWith(".")
+            ) {
+                const fileDirectory = path.posix.dirname(
+                    normalizePath(file.name)
+                );
 
-        const supportedFiles = [];
+                targetFile = path.posix.normalize(
+                    path.posix.join(
+                        fileDirectory,
+                        dependency
+                    )
+                );
 
-        async function readFiles(directory) {
-            const entries = await fsp.readdir(directory, {
-                withFileTypes: true
-            });
-
-            for (const entry of entries) {
-                const fullPath = path.join(directory, entry.name);
-
-                if (entry.isDirectory()) {
-                    await readFiles(fullPath);
-                } else {
-                    const extension = path.extname(entry.name).toLowerCase();
-
-                    if (extension === ".py" || extension === ".js") {
-                        const content = await fsp.readFile(
-                            fullPath,
-                            "utf-8"
-                        );
-
-                        supportedFiles.push({
-                            name: path.relative(extractPath, fullPath),
-                            language:
-                                extension === ".py"
-                                    ? "Python"
-                                    : "JavaScript",
-                            content: content
-                        });
-                    }
+                if (!targetFile.endsWith(".js")) {
+                    targetFile += ".js";
                 }
             }
+
+            if (file.language === "Python") {
+                const possiblePath =
+                    `${dependency.replace(/\./g, "/")}.py`;
+
+                if (projectFiles.has(possiblePath)) {
+                    targetFile = possiblePath;
+                }
+            }
+
+            if (projectFiles.has(targetFile)) {
+                dependencyGraph.push({
+                    from: normalizePath(file.name),
+                    to: targetFile,
+                    type: "dependency"
+                });
+            }
+        }
+    }
+
+    return dependencyGraph;
+}
+
+// ------------------------------------------------------------
+// Analyze project
+// POST /api/analyze
+// ------------------------------------------------------------
+
+app.post("/api/analyze", async (req, res) => {
+    try {
+        const { projectId } = req.body;
+
+        if (!projectId) {
+            return res.status(400).json({
+                success: false,
+                message: "Project ID is required."
+            });
         }
 
-        await readFiles(extractPath);
+        const files = await readProjectFiles(projectId);
 
-        if (supportedFiles.length === 0) {
+        if (files.length === 0) {
             return res.status(400).json({
                 success: false,
                 message: "No supported Python or JavaScript files found."
             });
         }
 
-        // Create a set of project file names for local dependency matching
-        const projectFiles = new Set(
-            supportedFiles.map((file) => {
-                return file.name.replace(/\\/g, "/");
-            })
-        );
+        // Dependency graph
+        const dependencyGraph = buildDependencyGraph(files);
 
-        const dependencyGraph = [];
-
-        for (const file of supportedFiles) {
-            const dependencies = extractDependencies(file);
-
-            for (const dependency of dependencies) {
-                let targetFile = dependency;
-
-                // JavaScript local imports
-                if (
-                    file.language === "JavaScript" &&
-                    dependency.startsWith(".")
-                ) {
-                    const fileDirectory = path.posix.dirname(
-                        file.name.replace(/\\/g, "/")
-                    );
-
-                    targetFile = path.posix.normalize(
-                        path.posix.join(fileDirectory, dependency)
-                    );
-
-                    if (!targetFile.endsWith(".js")) {
-                        targetFile += ".js";
-                    }
-                }
-
-                // Python local imports
-                if (file.language === "Python") {
-                    const possiblePath = `${dependency.replace(/\./g, "/")}.py`;
-
-                    if (projectFiles.has(possiblePath)) {
-                        targetFile = possiblePath;
-                    }
-                }
-
-                // Only include dependencies that point to files in the uploaded project
-                if (projectFiles.has(targetFile)) {
-                    dependencyGraph.push({
-                        from: file.name.replace(/\\/g, "/"),
-                        to: targetFile,
-                        type: "dependency"
-                    });
-                }
-            }
-        }
-
-        // Prepare codebase for Gemini explanation
-        const codebase = supportedFiles
+        // Prepare codebase for Gemini
+        const codebase = files
             .map((file) => {
                 return `
 ===== FILE: ${file.name} =====
@@ -247,13 +365,13 @@ You are CodeOracle, a legacy codebase analysis tool.
 
 Analyze the following Python and JavaScript codebase.
 
-Your explanation must include:
+Provide:
 
 1. PROJECT OVERVIEW
-   - Briefly explain the overall purpose of the codebase.
+   - Explain the overall purpose of the codebase.
 
 2. MODULE EXPLANATIONS
-   - For every file, explain what the module/file does.
+   - For every file, explain what the module does.
 
 3. FUNCTION EXPLANATIONS
    - For every function, explain:
@@ -276,31 +394,102 @@ ${codebase}
             contents: prompt
         });
 
+        const explanation = response.text;
+
+        const analysisPath = getProjectAnalysisPath(projectId);
+
+        await fsp.writeFile(
+            path.join(analysisPath, "explanation.json"),
+            JSON.stringify(
+                {
+                    explanation
+                },
+                null,
+                2
+            ),
+            "utf-8"
+        );
+
+        await fsp.writeFile(
+            path.join(analysisPath, "dependencies.json"),
+            JSON.stringify(
+                {
+                    dependencyGraph
+                },
+                null,
+                2
+            ),
+            "utf-8"
+        );
+
         res.json({
             success: true,
             message: "Codebase analyzed successfully.",
-
-            files: supportedFiles.map((file) => ({
+            projectId,
+            files: files.map((file) => ({
                 name: file.name,
                 language: file.language
             })),
-
-            explanation: response.text,
-
+            explanation,
             dependencyGraph
         });
 
     } catch (error) {
-        console.error("Upload/analysis error:", error);
+        console.error("Analysis error:", error);
 
         res.status(500).json({
             success: false,
-            message: "Failed to analyze the codebase.",
+            message: "Failed to analyze codebase.",
             error: error.message
         });
     }
 });
 
+// ------------------------------------------------------------
+// Gemini API test
+// ------------------------------------------------------------
+
+app.get("/api/gemini-test", async (req, res) => {
+    try {
+        if (!process.env.GEMINI_API_KEY) {
+            return res.status(500).json({
+                success: false,
+                message: "GEMINI_API_KEY was not loaded from .env"
+            });
+        }
+
+        const ai = new GoogleGenAI({
+            apiKey: process.env.GEMINI_API_KEY
+        });
+
+        const response = await ai.models.generateContent({
+            model: "gemini-3.6-flash",
+            contents:
+                "Reply with exactly: Gemini connection successful."
+        });
+
+        res.json({
+            success: true,
+            message: response.text
+        });
+
+    } catch (error) {
+        console.error("Gemini error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Gemini API test failed.",
+            error: error.message
+        });
+    }
+});
+
+// ------------------------------------------------------------
+// Start server
+// ------------------------------------------------------------
+
 app.listen(PORT, () => {
-    console.log(`CodeOracle running at http://localhost:${PORT}`);
+    console.log(
+        `CodeOracle backend running at http://localhost:${PORT}`
+    );
 });
